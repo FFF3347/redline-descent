@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>REDLINE DESCENT — V0.3.0 Six Défis</title>
+<title>REDLINE DESCENT — V0.3.1 Tactile sans pause</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1622;
@@ -50,20 +50,21 @@
   #scorePop.show{opacity:1}
   #pauseBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:41;
     width:48px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.35);
-    background:rgba(10,14,20,.72);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+    background:rgba(10,14,20,.72);color:#fff;font-size:20px;font-weight:900;cursor:pointer;
+    touch-action:none;-webkit-touch-callout:none}
   /* ---------- Tactile deux pouces ---------- */
-  #touchUI{position:fixed;inset:0;z-index:25;pointer-events:none}
-  #stickZone{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto}
+  #touchUI{position:fixed;inset:0;z-index:25;pointer-events:none;touch-action:none;-webkit-touch-callout:none}
+  #stickZone{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto;touch-action:none}
   #stickBase{position:absolute;left:26px;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
     width:108px;height:108px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
     background:rgba(10,14,20,.35)}
   #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
     background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
   #touchBtns{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);
-    display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+    display:flex;flex-direction:column;gap:10px;pointer-events:auto;touch-action:none}
   .tbtn{width:98px;height:56px;padding:0 2px;border-radius:16px;border:2px solid rgba(255,255,255,.5);
     background:rgba(10,14,20,.62);color:#fff;font-weight:900;font-size:12.5px;letter-spacing:.01em;
-    white-space:nowrap;cursor:pointer}
+    white-space:nowrap;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
   .tbtn:active,.tbtn.on{background:#e5322d;border-color:#fff}
   .tbtn:disabled{opacity:.38}
   #touchLabel{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 226px);
@@ -275,9 +276,9 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div id="badge">V0.3.0<small>SIX DEFIS</small></div>
-<button id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
-<button id="skipBtn" class="hidden">⏭&nbsp; PASSER L'INTRO</button>
+<div id="badge">V0.3.1<small>TACTILE SANS PAUSE</small></div>
+<button type="button" id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
+<button type="button" id="skipBtn" class="hidden">⏭&nbsp; PASSER L'INTRO</button>
 
 <div id="hud" class="hidden">
   <div id="objective"></div>
@@ -302,9 +303,9 @@
     <div id="stickBase"><div id="stickKnob"></div></div>
   </div>
   <div id="touchBtns">
-    <button class="tbtn" id="tRoll">ROLL</button>
-    <button class="tbtn" id="tReach">ATTEINDRE</button>
-    <button class="tbtn" id="tPara" disabled>PARA</button>
+    <button type="button" class="tbtn" id="tRoll">ROLL</button>
+    <button type="button" class="tbtn" id="tReach">ATTEINDRE</button>
+    <button type="button" class="tbtn" id="tPara" disabled>PARA</button>
   </div>
 </div>
 
@@ -439,7 +440,7 @@
     <p class="tagline">La bibliothèque Three.js n'a pu être récupérée depuis aucun
       des serveurs de secours (CDN). Vérifie ta connexion, puis réessaie.</p>
     <button class="btn" id="cdnRetry">↻&nbsp; Réessayer</button>
-    <div class="support"><div class="note">REDLINE DESCENT — V0.3.0 SIX DEFIS</div></div>
+    <div class="support"><div class="note">REDLINE DESCENT — V0.3.1 TACTILE SANS PAUSE</div></div>
   </div>
 </div>
 
@@ -449,15 +450,16 @@
    en fin de page : CDN principal, secours, puis erreur claire). */
 function initGame(){
 /* ================================================================
-   REDLINE DESCENT — V0.3.0 SIX DEFIS
-   Production originale. Aucun texte, lieu ni asset repris d'ailleurs.
+   REDLINE DESCENT — V0.3.1 TACTILE SANS PAUSE
+   Production originale. V0.3.1 : le tactile de pilotage ne met
+   jamais en pause (voir section pause). Aucun texte, lieu ni asset repris d'ailleurs.
    Six défis sélectionnables (fjord, train, tempête, ville, glace,
    gouffre), instructeur et certification par lieu, anneaux
    optionnels, cible de précision, plateforme mobile bonus,
    records localStorage par lieu. Départ avion, sac rouge unique,
    catch + ralenti 0,5 s, parachute, score décomposé lisible.
    ================================================================ */
-var VERSION = 'V0.3.0 SIX DEFIS';
+var VERSION = 'V0.3.1 TACTILE SANS PAUSE';
 
 /* ---------- Canyon : géométrie logique (fonctions pures) ---------- */
 var CANYON_LENGTH = 1500;           // mètres, de z=0 vers z=-1500
@@ -2124,6 +2126,7 @@ function resetRun(withIntro){
 }
 
 function startRun(withIntro){
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   initAudio();
   if (audio.ctx && audio.ctx.state==='suspended') audio.ctx.resume();
   $('startScreen').classList.add('hidden');
@@ -2233,11 +2236,25 @@ function stickCenter(){
   var r = stickBase.getBoundingClientRect();
   return { x:r.left+r.width/2, y:r.top+r.height/2 };
 }
+/* V0.3.1 — tactile sans pause : chaque événement de pilotage est
+   consommé sur place (preventDefault + stopPropagation + capture du
+   pointeur). Aucun clic synthétique, aucun changement de focus, aucun
+   geste navigateur ne peut en sortir et atteindre pauseBtn ou la
+   fenêtre. Seuls pauseBtn, Start (manette) et P/Échap mettent en pause. */
+function consumeTouchEvent(ev){
+  if (ev.cancelable) ev.preventDefault();
+  ev.stopPropagation();
+}
+function capturePointer(el, ev){
+  try{ if (el.setPointerCapture) el.setPointerCapture(ev.pointerId); }catch(e){}
+}
 stickZone.addEventListener('pointerdown', function(ev){
+  consumeTouchEvent(ev);
   touch.active=true; touch.id=ev.pointerId; touch.ox=ev.clientX; touch.oy=ev.clientY;
-  stickZone.setPointerCapture(ev.pointerId);
+  capturePointer(stickZone, ev);
 });
 stickZone.addEventListener('pointermove', function(ev){
+  consumeTouchEvent(ev);
   if (!touch.active || ev.pointerId!==touch.id) return;
   var dx=(ev.clientX-touch.ox)/55, dy=(ev.clientY-touch.oy)/55;
   touch.bank = clamp(dx,-1,1);
@@ -2245,22 +2262,57 @@ stickZone.addEventListener('pointermove', function(ev){
   stickKnob.style.transform = 'translate(calc(-50% + '+(touch.bank*34)+'px), calc(-50% + '+(-touch.pitch*34)+'px))';
 });
 function stickEnd(ev){
+  consumeTouchEvent(ev);
   if (ev.pointerId!==touch.id) return;
   touch.active=false; touch.bank=0; touch.pitch=0;
   stickKnob.style.transform='translate(-50%,-50%)';
 }
 stickZone.addEventListener('pointerup', stickEnd);
 stickZone.addEventListener('pointercancel', stickEnd);
+stickZone.addEventListener('lostpointercapture', stickEnd);
 var touchReach=false;
 function bindHold(el, down, up){
-  el.addEventListener('pointerdown', function(ev){ ev.preventDefault(); el.classList.add('on'); down(); });
-  ['pointerup','pointercancel','pointerleave'].forEach(function(t){
-    el.addEventListener(t, function(){ el.classList.remove('on'); if(up) up(); });
+  el.addEventListener('pointerdown', function(ev){
+    consumeTouchEvent(ev);                 // pas de focus, pas de clic synthétique
+    capturePointer(el, ev);                // le relâchement reste sur ce bouton,
+    el.classList.add('on'); down();        // même si le doigt glisse hors zone
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){
+    el.addEventListener(t, function(ev){
+      consumeTouchEvent(ev);
+      el.classList.remove('on'); if(up) up();
+    });
   });
 }
 bindHold($('tRoll'), triggerRoll);
 bindHold($('tReach'), function(){ touchReach=true; }, function(){ touchReach=false; });
 bindHold($('tPara'), tryParachute);
+/* Ceinture et bretelles iOS/iframe : le clic synthétique qui suit un
+   toucher, les touch events de compatibilité et l'appui long sont
+   consommés en capture dans la zone tactile. Ils ne peuvent donc ni
+   cliquer pauseBtn, ni voler le focus, ni faire perdre le focus à la
+   fenêtre (ancien déclencheur d'auto-pause via window blur). */
+['click','contextmenu'].forEach(function(t){
+  $('touchUI').addEventListener(t, consumeTouchEvent, true);
+});
+['touchstart','touchmove','touchend','touchcancel'].forEach(function(t){
+  $('touchUI').addEventListener(t, consumeTouchEvent, { capture:true, passive:false });
+});
+/* Perte de focus de la fenêtre : reset des entrées SEULEMENT, sans
+   pause (le tactile de pilotage peut faire perdre le focus en iframe
+   ou sur iOS, voir V0.3.1). Évite les entrées coincées quand le
+   keyup / pointerup correspondant n'arrive jamais : touches clavier,
+   stick tactile et ATTEINDRE (reach) repartent à zéro. */
+function resetInputs(){
+  for (var k in keys) keys[k] = false;
+  touch.active = false; touch.id = null; touch.bank = 0; touch.pitch = 0;
+  stickKnob.style.transform = 'translate(-50%,-50%)';
+  touchReach = false;
+  document.querySelectorAll('.tbtn.on').forEach(function(el){
+    el.classList.remove('on');
+  });
+}
+window.addEventListener('blur', resetInputs);
 
 /* ---------- Entrées : manette ----------
    Interrogée à chaque image, y compris en pause et dans les menus :
@@ -2328,6 +2380,7 @@ function togglePause(force){
   $('touchUI').classList.toggle('hidden', game.paused);
   $('pauseBtn').classList.toggle('hidden', game.paused);
   $('skipBtn').classList.toggle('hidden', game.paused || game.mode!=='intro');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (game.paused) drawMap();
 }
 var TAB_NAMES = ['carte','controles','reglages','sortie'];
@@ -2346,7 +2399,22 @@ function cycleTab(dir){
 document.querySelectorAll('.tab').forEach(function(tab){
   tab.addEventListener('click', function(){ activateTab(tab.dataset.tab); });
 });
-$('pauseBtn').addEventListener('click', function(){ togglePause(); });
+/* pauseBtn explicite : bascule sur le click SEUL, jamais sur le
+   pointerdown. Un appui, court ou long (> 700 ms), ne produit donc
+   qu'un seul click et une seule bascule — l'ancien couple
+   pointerdown + fenêtre de 700 ms rebasculait après un appui long.
+   Le click clavier (Entrée sur le bouton focalisé, detail === 0)
+   bascule de la même façon, une seule fois. Le pointerdown n'est
+   pas preventDefault : le click natif doit toujours être émis,
+   même après un appui long. */
+$('pauseBtn').addEventListener('pointerdown', function(ev){
+  ev.stopPropagation();
+});
+$('pauseBtn').addEventListener('click', function(ev){
+  consumeTouchEvent(ev);
+  togglePause();
+});
+$('pauseBtn').addEventListener('contextmenu', consumeTouchEvent);
 $('resumeBtn').addEventListener('click', function(){ togglePause(false); });
 $('restartBtn').addEventListener('click', function(){ startRun(false); });
 $('quitBtn').addEventListener('click', goMenu);
@@ -2354,16 +2422,19 @@ $('changeLieuBtn').addEventListener('click', goMenu);
 $('menuBtn').addEventListener('click', goMenu);
 $('launchBtn').addEventListener('click', function(){ startRun(true); });
 $('skipBtn').addEventListener('click', function(){ skipIntro(); });
-/* Auto-pause : onglet masque, fenetre perdue, page fermee en arriere-plan. */
+/* Auto-pause V0.3.1 : UNIQUEMENT si l'onglet est réellement masqué
+   (visibilityState === 'hidden', signal sûr). Sur iOS et en iframe, un
+   toucher de pilotage peut faire perdre le focus à la fenêtre ou
+   émettre un pagehide parasite : perdre le focus ne met donc jamais
+   en pause (le blur ne fait que reset les entrées, voir resetInputs).
+   Seuls pauseBtn, Start (manette), P/Échap — et l'onglet masqué. */
 function autoPause(){
   if (!game.paused && (game.mode==='fly'||game.mode==='canopy'||game.mode==='intro'))
     togglePause(true);
 }
 document.addEventListener('visibilitychange', function(){
-  if (document.hidden) autoPause();
+  if (document.visibilityState === 'hidden' && document.hidden) autoPause();
 });
-window.addEventListener('blur', autoPause);
-window.addEventListener('pagehide', autoPause);
 $('retryBtn').addEventListener('click', function(){ startRun(false); });
 
 

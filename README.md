@@ -1,6 +1,6 @@
 # REDLINE DESCENT
 
-**V0.3.0 — SIX DEFIS**
+**V0.3.1 — TACTILE SANS PAUSE**
 
 Production originale : saut depuis un avion cargo (rampe arrière ouverte,
 sac rouge largué le premier, lampe verte, course sur la rampe, chute libre
@@ -62,7 +62,7 @@ atteignable) : Bronze 100-110, Argent 150-160, Or 205-215 selon le lieu.
 | P / Échap | Pause |
 | R | Recommencer tout de suite |
 | Manette | Stick gauche piloter, A roll, X atteindre, Y parachute, Start pause/reprise, LB/RB onglets en pause, A/B reprendre |
-| En mobilité / Tactile | Deux pouces : gauche piloter, droit ROLL / ATTEINDRE / PARA |
+| En mobilité / Tactile | Deux pouces : gauche piloter, droit ROLL / ATTEINDRE / PARA — le pilotage tactile ne met **jamais** en pause ; seul le bouton ❚❚ (haut droite) le fait |
 
 Menu pause complet : onglets **Carte / Contrôles / Réglages / Sortie**
 (carte légendée : toi, sac, anneaux, plateforme, cible), bouton
@@ -76,6 +76,27 @@ axe vertical inversé, qualité, son, vibrations.
 Bouton **Soutenir (PayPal)** visible sans défilement au menu, en pause
 et en fin de partie.
 Facultatif. Le jeu reste gratuit.
+
+## Corrections V0.3.1 (bug tactile : pause dès qu'on touche l'écran)
+
+- Cause : l'auto-pause écoutait `window blur` et `pagehide` en plus de
+  l'onglet masqué. Sur iOS / en iframe, un toucher de pilotage peut
+  faire perdre le focus à la fenêtre (ou émettre un événement
+  parasite) : le jeu se mettait en pause dès qu'on touchait l'écran.
+  Le stick gauche, lui, ne consommait pas ses événements
+  (`preventDefault` absent), laissant passer clic synthétique et
+  changement de focus.
+- Correction : écouteurs `blur`/`pagehide` supprimés. L'auto-pause ne
+  subsiste que si l'onglet est réellement masqué
+  (`visibilityState === 'hidden'`). La pause ne vient plus que du
+  bouton ❚❚, de Start (manette), de P/Échap — ou de l'onglet masqué.
+- Tous les événements de pilotage tactile (stick, ROLL, ATTEINDRE,
+  PARA) sont consommés sur place : `preventDefault` +
+  `stopPropagation` + capture du pointeur, `touch-action:none`,
+  clic synthétique et appui long bloqués en capture dans la zone
+  tactile, aucun vol de focus. Bouton pause explicite : bascule sur
+  son propre `pointerdown`, clic synthétique suivant ignoré (pas de
+  double bascule).
 
 ## Corrections V0.3.0 (revue bloquants)
 
@@ -116,7 +137,7 @@ parachute après la prise, score = hauteur d'ouverture, pause complète,
 Soutenir (PayPal), En mobilité / Tactile.
 
 Preview seulement : aucun déploiement production (pas de GitHub Pages)
-avant validation en conditions réelles. Badge « V0.3.0 SIX DEFIS » visible en permanence dans le jeu pour identifier la version
+avant validation en conditions réelles. Badge « V0.3.1 TACTILE SANS PAUSE » visible en permanence dans le jeu pour identifier la version
 testée.
 
 Inspiration : fiche Vivier n° 113 — aucun texte, lieu ni asset copié,
@@ -142,8 +163,9 @@ mécaniques réinterprétées dans une production originale.
   la géométrie et la collision), bouts d'aile et extrémités de voile
   testés.
 - Perf mobilité : DPR plafonné à 1,5 en automatique (1 en économe),
-  ombres 1024 (512 puis coupées si le mobile peine), auto-pause si
-  l'onglet est masqué ou la fenêtre perdue.
+  ombres 1024 (512 puis coupées si le mobile peine), auto-pause
+  uniquement si l'onglet est réellement masqué (V0.3.1 : plus
+  d'auto-pause sur perte de focus de la fenêtre).
 - Matériaux : tôle avion à panneaux et rivets, trame textile
   (combinaison, membranes, voile, sac), bois des caisses, plancher
   métal antidérapant, roche en relief renforcé, rivière en eau.
