@@ -1,12 +1,35 @@
 # REDLINE DESCENT
 
-**V0.2.0 — REALISTE DEPART AVION**
+**V0.3.0 — SIX DEFIS**
 
 Production originale : saut depuis un avion cargo (rampe arrière ouverte,
 sac rouge largué le premier, lampe verte, course sur la rampe, chute libre
-cinématique puis poursuite), descente wingsuit dans un canyon, en un seul
-`index.html` autonome (Three.js chargé depuis un CDN avec serveurs de
-secours et message d'erreur clair si tout échoue, aucun asset externe).
+cinématique puis poursuite), descente wingsuit, en un seul `index.html`
+autonome (Three.js chargé depuis un CDN avec serveurs de secours et
+message d'erreur clair si tout échoue, aucun asset externe).
+
+## Six défis sélectionnables
+
+| Défi | Repères | Instructeur | Plateforme mobile bonus |
+|---|---|---|---|
+| Fjord aux cascades | cascade, arche, village, prairie | Mara Voss | barge du village |
+| Canyon du train | train, tunnel, signaux | Hugo Perrin | wagon-plateforme |
+| Tempête en mer | phare, porte-avions, éclairs, pluie | Inès Kade | ponton de secours |
+| Ville sous la pluie | nuit, pont, toits de verre | Noah Serrat | terrasse mobile |
+| Glace et avalanche | crevasses, séracs, avalanche, neige | Lina Brandt | traîneau de secours |
+| Gouffre de la forêt | forêt, lac turquoise, oiseaux | Tomás Rey | radeau du lac |
+
+Principes génériques de leçons de vol, réinterprétés sans copier aucun
+nom, visuel, musique ni niveau existant : un instructeur original par
+lieu présente la leçon, chaque lieu a sa **certification Bronze / Argent /
+Or**, cinq **anneaux optionnels** (+15 pts chacun, positions propres à chaque
+lieu, franchissables en vol libre **et sous voile**), une **cible
+d'atterrissage de précision** (jusqu'à 50 pts, 0 au-delà de 60 m, aucun
+plancher), une **plateforme mobile** 18×12 m à toucher au posé (**+60 pts**,
+sans précision cible : elle bouge, elle paie plus que la cible) et un **score décomposé lisible** ligne par
+ligne. **Records en localStorage, un par lieu** (score, certification,
+anneaux), affichés sur les cartes du menu. Sélection au menu, touches
+1-6, ou LB/RB à la manette.
 
 ## Le principe
 
@@ -14,17 +37,19 @@ secours et message d'erreur clair si tout échoue, aucun asset externe).
    (séquence skippable, retry ensuite immédiat en poursuite).
    Rattrape le **sac rouge unique** et son ruban de lumière clignotante.
    La prise déclenche un ralenti de 0,5 s.
-2. Frôle les parois : la proximité accélère le vol et rapporte des points.
+2. Frôle les parois : la proximité accélère le vol et rapporte des points
+   (plafond 30). Traverse les anneaux dorés si ta ligne le permet.
 3. Après la prise seulement, ouvre le parachute (**E**) le plus haut
-   possible : la **hauteur d'ouverture** s'affiche en très grand nombre
-   et forme le score de base. Les bonus sont plafonnés (proximité
-   30 pts max, atterrissage 20 pts max) : la hauteur domine toujours.
-4. Atterris en douceur, idéalement dans la zone jaune.
+   possible : la **hauteur d'ouverture** forme la base du score.
+4. Atterris en douceur au centre de la cible (+50 max), ou sur la
+   plateforme mobile (+60, sans précision cible — pas de double comptage).
    Échec = écran blanc, retry immédiat (bouton, **R** ou Entrée, < 1 s).
 
-Vol modélisé simplement : portance, traînée quadratique, piqué (dive),
-ressource (flare), inclinaison (bank), tonneau (roll), décrochage à
-basse vitesse.
+Score décomposé : hauteur d'ouverture + anneaux + proximité + précision
++ plateforme mobile. La hauteur domine toujours. En échec, le tableau
+montre la même addition exacte, en « total provisoire non enregistré ».
+Certifications recalibrées sur la physique réelle (glide, hauteur
+atteignable) : Bronze 100-110, Argent 150-160, Or 205-215 selon le lieu.
 
 ## Contrôles
 
@@ -39,18 +64,48 @@ basse vitesse.
 | Manette | Stick gauche piloter, A roll, X atteindre, Y parachute, Start pause/reprise, LB/RB onglets en pause, A/B reprendre |
 | En mobilité / Tactile | Deux pouces : gauche piloter, droit ROLL / ATTEINDRE / PARA |
 
-Menu pause complet : onglets **Carte / Contrôles / Réglages / Sortie**,
-bouton **Reprendre** toujours visible. Réglages : sensibilité, axe
-vertical inversé, qualité, son, vibrations.
+Menu pause complet : onglets **Carte / Contrôles / Réglages / Sortie**
+(carte légendée : toi, sac, anneaux, plateforme, cible), bouton
+**Reprendre** et **Soutenir (PayPal)** toujours visibles. La pause gèle
+tout le temps de jeu : plateforme, train, avalanche, météo, bannières.
+HUD de vol masqué en pause et en fin de partie. Réglages : sensibilité,
+axe vertical inversé, qualité, son, vibrations.
 
 ## Soutenir
 
-Bouton **Soutenir (PayPal)** dans le jeu.
+Bouton **Soutenir (PayPal)** visible sans défilement au menu, en pause
+et en fin de partie.
 Facultatif. Le jeu reste gratuit.
+
+## Corrections V0.3.0 (revue bloquants)
+
+- Score : plateforme +60 (18×12 m, sans précision cible) rentable face à
+  la cible +50 max ; précision sans plancher, paliers alignés sur les
+  cercles peints (6/13/30/60 m) ; tableau d'échec à addition exacte
+  (total provisoire non enregistré) ; certifications 100-110 / 150-160 /
+  205-215 (calibrées sur un vol réel autopiloté, pas sur le maximum théorique). Capture de score issue d'un atterrissage réel, pas d'un debug.
+- Pause : horloge du monde gelée (plateforme, train, avalanche, météo,
+  oiseaux, poussière, bannières, caméra) ; HUD masqué en pause et en fin.
+- Teintes : la carte roche brune ne multiplie plus les couleurs des
+  lieux thématisés (glace bleu-blanc, fjord vert, gouffre forêt) ; pins
+  et buissons retirés de la glace, de la mer et de la ville ; rochers
+  teintés par lieu.
+- Props : collisions sur arche, portail et voûte du tunnel, pont et
+  pylônes, porte-avions et ses avions, phare, train (dynamique),
+  signaux, séracs, blocs de crevasse, arbres, bottes de foin, rochers,
+  pins et buissons génériques ; village du fjord et versant d'avalanche
+  déplacés hors couloir.
+- Anneaux : positions par lieu sur les repères de la leçon, franchissables
+  sous voile ; objectif explicite après la prise (cible +50 / plateforme +60).
+- Sac : vitesse d'intro conservée à la bascule en poursuite (aucun reset
+  arbitraire), traînée progressive vers sa dérive lente ; cap respecté
+  au retry et au skip.
+- Carte de pause légendée (anneaux, plateforme, cible) ; PayPal visible
+  sans défilement au menu, en pause et en fin.
 
 ## État
 
-Refonte V0.2 : pilote humain articulé (casque à visière miroir, doigts,
+Base V0.2 conservée : pilote humain articulé (casque à visière miroir, doigts,
 membranes wingsuit, harnais, poses bank/dive/flare/reach/catch/parachute,
 tête qui précède l'inclinaison), avion cargo détaillé (soute, sièges,
 caisses, lampes, rampe, hélices), canyon en textures procédurales
@@ -61,14 +116,13 @@ parachute après la prise, score = hauteur d'ouverture, pause complète,
 Soutenir (PayPal), En mobilité / Tactile.
 
 Preview seulement : aucun déploiement production (pas de GitHub Pages)
-avant validation en conditions réelles. Badge « V0.2.0 REALISTE DEPART
-AVION » visible en permanence dans le jeu pour identifier la version
+avant validation en conditions réelles. Badge « V0.3.0 SIX DEFIS » visible en permanence dans le jeu pour identifier la version
 testée.
 
 Inspiration : fiche Vivier n° 113 — aucun texte, lieu ni asset copié,
 mécaniques réinterprétées dans une production originale.
 
-## Corrections V0.2 (revue bloquants)
+## Corrections V0.2 (revue bloquants, conservées)
 
 - Intro : travelling continu sans coupe ni flash — soute (pilote, sac,
   rampe et panneau de lampes rouge/verte dans le cadre), sortie par la
