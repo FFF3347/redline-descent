@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>REDLINE DESCENT — V0.2.0 Réaliste Départ Avion</title>
+<title>REDLINE DESCENT — V0.3.1 Tactile sans pause</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1622;
@@ -50,20 +50,21 @@
   #scorePop.show{opacity:1}
   #pauseBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:41;
     width:48px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.35);
-    background:rgba(10,14,20,.72);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+    background:rgba(10,14,20,.72);color:#fff;font-size:20px;font-weight:900;cursor:pointer;
+    touch-action:none;-webkit-touch-callout:none}
   /* ---------- Tactile deux pouces ---------- */
-  #touchUI{position:fixed;inset:0;z-index:25;pointer-events:none}
-  #stickZone{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto}
+  #touchUI{position:fixed;inset:0;z-index:25;pointer-events:none;touch-action:none;-webkit-touch-callout:none}
+  #stickZone{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto;touch-action:none}
   #stickBase{position:absolute;left:26px;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
     width:108px;height:108px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
     background:rgba(10,14,20,.35)}
   #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
     background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
   #touchBtns{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);
-    display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+    display:flex;flex-direction:column;gap:10px;pointer-events:auto;touch-action:none}
   .tbtn{width:98px;height:56px;padding:0 2px;border-radius:16px;border:2px solid rgba(255,255,255,.5);
     background:rgba(10,14,20,.62);color:#fff;font-weight:900;font-size:12.5px;letter-spacing:.01em;
-    white-space:nowrap;cursor:pointer}
+    white-space:nowrap;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
   .tbtn:active,.tbtn.on{background:#e5322d;border-color:#fff}
   .tbtn:disabled{opacity:.38}
   #touchLabel{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 226px);
@@ -81,7 +82,7 @@
   .panel{background:rgba(10,16,24,.92);border:1px solid rgba(255,255,255,.18);border-radius:20px;
     max-width:640px;width:100%;padding:26px 26px 22px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55);
     max-height:calc(100dvh - 32px);overflow:auto}
-  h1{margin:0;font-size:clamp(34px,8vw,58px);font-weight:900;letter-spacing:.03em;line-height:1}
+  h1{margin:0;font-size:clamp(30px,6.5vw,50px);font-weight:900;letter-spacing:.03em;line-height:1.05}
   h1 .red{color:#e5322d}
   .tagline{margin:10px 0 4px;color:#d7e7f5;font-size:15px;line-height:1.45}
   .btn{display:inline-block;margin:8px 4px 0;padding:15px 30px;border-radius:14px;border:0;cursor:pointer;
@@ -90,6 +91,16 @@
   .btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);font-size:15px;padding:12px 20px}
   .support{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
   .support .note{font-size:13px;color:#cfe3f5;margin-top:8px}
+  /* Soutenir visible sans défilement : menu, pause et fin */
+  .launchRow{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:10px}
+  .launchRow .btn{margin:0}
+  .launchRow .supportBtn{font-size:15px;padding:12px 18px}
+  .launchRow .supportBtn{display:flex;align-items:center}
+  .supportNote{font-size:12px;color:#cfe3f5;margin-top:6px}
+  .pauseFoot{display:flex;gap:10px;align-items:stretch;margin-top:16px}
+  .pauseFoot #resumeBtn{flex:1;width:auto;margin-top:0}
+  .pauseFoot .supportBtn{display:flex;align-items:center;margin:0;padding:12px 16px;font-size:15px}
+  #endScreen .support{margin-top:12px;padding-top:12px}
   .controlsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;text-align:left;
     margin:16px auto 4px;max-width:520px;font-size:14px;line-height:1.5}
   .controlsGrid b{color:#ffd23f;white-space:nowrap}
@@ -137,11 +148,35 @@
     .tabs{margin:8px 0 10px}
     .tab{padding:7px 13px;font-size:14px}
     .tabPage{min-height:0;font-size:14px}
-    #mapCanvas{height:150px}
+    #mapCanvas{height:112px}
+    #pause .legend{font-size:12px;margin-top:5px;line-height:1.45}
     .setting{padding:7px 0}
-    #resumeBtn{position:sticky;bottom:0;margin-top:12px;padding:13px;font-size:18px;
+    .pauseFoot{position:sticky;bottom:0;margin-top:12px}
+    #resumeBtn{padding:13px;font-size:18px;
       box-shadow:0 -10px 24px rgba(10,16,24,.85)}
-    #endScore{font-size:52px}
+    .launchRow{margin-top:7px}.supportNote{margin-top:4px}
+    #endScore{font-size:34px;margin:2px 0}
+    #endTitle{font-size:22px;white-space:nowrap}
+    #endDetail{font-size:12.5px;line-height:1.4}
+    .scoreTable{font-size:13.5px;margin:6px auto 2px}
+    .scoreTable td{padding:4px 8px}
+    #endScreen .support{margin-top:8px;padding-top:8px}
+    /* Fin en paysage : deux colonnes, retry et PayPal visibles */
+    #endScreen .panel{display:grid;grid-template-columns:1fr 1.25fr;
+      grid-template-rows:repeat(6,auto);align-content:start;
+      column-gap:22px;align-items:start;text-align:center}
+    #endTitle{grid-column:1;grid-row:1}
+    #endScore{grid-column:1;grid-row:2}
+    #endDetail{grid-column:1;grid-row:3}
+    #scoreLines{grid-column:2;grid-row:1/7}
+    #retryBtn{grid-column:1;grid-row:4}
+    #menuBtn{grid-column:1;grid-row:5;font-size:13.5px}
+    #endScreen .support{grid-column:1;grid-row:6}
+    #endScreen .btn{padding:9px 20px;margin-top:6px}
+    #endScreen .support .note{margin-top:4px;font-size:11.5px}
+    #endScreen .scoreTable td{padding:3px 8px}
+    #endScreen .support{position:sticky;bottom:0;background:rgba(10,16,24,.97);
+      padding-bottom:4px}
     #gauges{padding:6px 10px;min-width:124px}
     #gauges .big{font-size:24px}
     #gauges .row{font-size:12px;margin-top:2px}
@@ -176,6 +211,62 @@
     .tbtn{width:98px;height:58px;font-size:12.5px;padding:0 2px}
     #skipBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   }
+
+  /* ---------- Six défis : sélection des lieux ---------- */
+  #startScreen .panel{max-width:880px}
+  .lieux{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px;text-align:left}
+  .lieu{position:relative;border:2px solid rgba(255,255,255,.28);border-radius:14px;
+    padding:10px 12px 9px;color:#fff;cursor:pointer;font-family:inherit;text-align:left;
+    min-height:86px;display:flex;flex-direction:column;gap:3px;
+    box-shadow:inset 0 -34px 44px rgba(0,0,0,.42)}
+  .lieu:active{transform:scale(.985)}
+  .lieu.sel{border-color:#ffd23f;outline:2px solid rgba(255,210,63,.55)}
+  .lieuNum{position:absolute;top:8px;right:10px;font-weight:900;font-size:13px;
+    background:rgba(10,14,20,.55);border-radius:999px;width:23px;height:23px;
+    display:flex;align-items:center;justify-content:center}
+  .lieuName{font-weight:900;font-size:17px;line-height:1.15;padding-right:26px;
+    text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  .lieuSub{font-size:12px;font-weight:700;color:#eaf4ff;text-shadow:0 1px 5px rgba(0,0,0,.7)}
+  .lieuRec{margin-top:auto;font-size:12px;font-weight:800;color:#ffd23f;
+    text-shadow:0 1px 5px rgba(0,0,0,.8)}
+  #instructorBox{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);
+    border-left:5px solid #ffd23f;border-radius:12px;padding:11px 14px;text-align:left;
+    font-size:14px;line-height:1.45;color:#eaf4ff}
+  #instructorBox .lesson{display:block;margin-top:6px;color:#cfe3f5;font-size:13px}
+  .scoreTable{width:100%;max-width:520px;margin:12px auto 4px;border-collapse:collapse;
+    font-size:15px;text-align:left}
+  .scoreTable td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.14)}
+  .scoreTable td:last-child{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+  .scoreTable tr.total td{border-top:2px solid #ffd23f;border-bottom:0;color:#ffd23f;font-size:17px}
+  @media (max-width:620px){
+    .lieux{grid-template-columns:repeat(2,1fr);gap:7px;margin:9px 0 7px}
+    .lieu{min-height:56px;padding:8px 10px}
+    .lieuName{font-size:15px}
+    .lieuSub{display:none}
+    #startScreen .panel{padding:14px 16px 12px;margin-top:42px}
+    #startScreen h1{font-size:24px}
+    #startScreen .tagline{font-size:12.5px;margin:6px 0 2px;line-height:1.4}
+    #instructorBox{font-size:12.5px;padding:8px 11px;line-height:1.4}
+    #instructorBox .lesson{font-size:12px}
+    .launchRow{flex-wrap:nowrap;gap:8px}
+    .launchRow .btn{padding:13px 16px;font-size:16px}
+    .launchRow .supportBtn{font-size:13px;padding:10px 12px;white-space:nowrap}
+    #endScore{font-size:64px}
+    #endDetail{font-size:14px}
+    .scoreTable{font-size:13.5px}
+    .scoreTable td{padding:5px 8px}
+    #endScreen .support{margin-top:10px;padding-top:10px}
+  }
+  @media (max-height:520px){
+    #startScreen h1{font-size:25px}
+    #startScreen .tagline{font-size:12px;margin:5px 0 0}
+    .lieux{grid-template-columns:repeat(3,1fr);gap:7px;margin:7px 0 6px}
+    .lieu{min-height:54px;padding:7px 10px}
+    .lieuName{font-size:14px}.lieuSub{display:none}.lieuRec{font-size:11px}
+    #instructorBox{font-size:12.5px;padding:8px 11px}
+    #instructorBox .lesson{font-size:12px}
+    .controlsGrid{display:none}
+  }
   /* ---------- Erreur CDN ---------- */
   #cdnError{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
     background:#0b1622;padding:20px;text-align:center}
@@ -185,9 +276,9 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div id="badge">V0.2.0<small>REALISTE DEPART AVION</small></div>
-<button id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
-<button id="skipBtn" class="hidden">⏭&nbsp; PASSER L'INTRO</button>
+<div id="badge">V0.3.1<small>TACTILE SANS PAUSE</small></div>
+<button type="button" id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
+<button type="button" id="skipBtn" class="hidden">⏭&nbsp; PASSER L'INTRO</button>
 
 <div id="hud" class="hidden">
   <div id="objective"></div>
@@ -202,7 +293,7 @@
   <div id="prox">
     <div id="proxLabel">PROXIMITÉ PAROI</div>
     <div class="big" id="proxVal">—</div>
-    <div class="row" style="font-size:13px;font-weight:700">Bonus <span id="bonusVal">0</span> pts</div>
+    <div class="row" style="font-size:13px;font-weight:700">Bonus <span id="bonusVal">0</span> pts · Anneaux <span id="ringsVal">0</span>/5</div>
   </div>
 </div>
 
@@ -212,20 +303,28 @@
     <div id="stickBase"><div id="stickKnob"></div></div>
   </div>
   <div id="touchBtns">
-    <button class="tbtn" id="tRoll">ROLL</button>
-    <button class="tbtn" id="tReach">ATTEINDRE</button>
-    <button class="tbtn" id="tPara" disabled>PARA</button>
+    <button type="button" class="tbtn" id="tRoll">ROLL</button>
+    <button type="button" class="tbtn" id="tReach">ATTEINDRE</button>
+    <button type="button" class="tbtn" id="tPara" disabled>PARA</button>
   </div>
 </div>
 
 <!-- Écran de départ -->
 <div class="screen" id="startScreen">
   <div class="panel">
-    <h1>REDLINE<br><span class="red">DESCENT</span></h1>
-    <p class="tagline">Saut depuis l'avion, descente wingsuit dans un canyon. Le <b style="color:#ff5a52">sac rouge</b>
-      glisse par la rampe et tombe le premier : saute après lui, rattrape-le, frôle les parois pour
-      accélérer, puis ouvre ton parachute le plus haut possible : la hauteur d'ouverture, c'est ton score.</p>
-    <button class="btn" id="launchBtn">✈&nbsp; SAUTER DE L'AVION</button>
+    <h1>REDLINE <span class="red">DESCENT</span></h1>
+    <p class="tagline">Six défis, six lieux, un instructeur et une certification par lieu.
+      Le <b style="color:#ff5a52">sac rouge</b> tombe le premier : rattrape-le, traverse les
+      anneaux si tu oses, ouvre ton parachute le plus haut possible, puis vise la cible —
+      ou la plateforme mobile en bonus.</p>
+    <div class="lieux" id="lieuxGrid"></div>
+    <div id="instructorBox"></div>
+    <div class="launchRow">
+      <button class="btn" id="launchBtn">✈&nbsp; SAUTER DE L'AVION</button>
+      <a class="btn ghost supportBtn" target="_blank" rel="noopener"
+         href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
+    </div>
+    <div class="supportNote">Facultatif. Le jeu reste gratuit.</div>
     <div class="controlsGrid">
       <div><b>← → / A D</b> — inclinaison (bank)</div>
       <div><b>↑ ↓ / W S</b> — ressource (flare) / piqué (dive)</div>
@@ -235,11 +334,6 @@
       <div><b>P / Échap</b> — pause · <b>R</b> — recommencer</div>
       <div><b>Manette</b> — stick gauche, A roll, X atteindre, Y parachute, Start pause/reprise, LB/RB onglets en pause</div>
       <div><b>En mobilité / Tactile</b> — pouce gauche piloter, pouce droit boutons</div>
-    </div>
-    <div class="support">
-      <a class="btn ghost" target="_blank" rel="noopener"
-         href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
-      <div class="note">Facultatif. Le jeu reste gratuit.</div>
     </div>
   </div>
 </div>
@@ -257,10 +351,14 @@
 
     <div class="tabPage" id="tab-carte">
       <canvas id="mapCanvas" width="600" height="300"></canvas>
-      <div class="legend">Canyon vu de dessus.
+      <div class="legend" id="pauseLieu"></div>
+      <div class="legend">Parcours vu de dessus.
         <span class="dot" style="background:#fff"></span>Toi
         <span class="dot" style="background:#e5322d"></span>Sac rouge
-        <span class="dot" style="background:#ffd23f"></span>Zone d'atterrissage</div>
+        <span class="dot" style="background:#ffd23f"></span>Anneaux (+15)
+        <span class="dot" style="background:#7be495"></span>Anneau pris
+        <span class="dot" style="background:#ff8ab0"></span>Plateforme mobile (+60)
+        <span class="dot" style="background:#ffe27a;border:2px solid #e5322d"></span>Cible de précision (+50 max)</div>
     </div>
 
     <div class="tabPage hidden" id="tab-controles">
@@ -299,7 +397,8 @@
     <div class="tabPage hidden" id="tab-sortie" style="text-align:center">
       <p>Quitter la descente en cours, ou recommencer depuis le départ du canyon.</p>
       <button class="btn ghost" id="restartBtn">↻&nbsp; Recommencer la descente</button><br>
-      <button class="btn ghost" id="quitBtn">Quitter vers l'écran de départ</button>
+      <button class="btn ghost" id="quitBtn">Quitter vers l'écran de départ</button><br>
+      <button class="btn ghost" id="changeLieuBtn">Changer de défi (six lieux)</button>
       <div class="support">
         <a class="btn ghost" target="_blank" rel="noopener"
            href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
@@ -307,7 +406,12 @@
       </div>
     </div>
 
-    <button class="btn" id="resumeBtn">▶&nbsp; Reprendre</button>
+    <div class="pauseFoot">
+      <button class="btn" id="resumeBtn">▶&nbsp; Reprendre</button>
+      <a class="btn ghost supportBtn" target="_blank" rel="noopener"
+         href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
+    </div>
+    <div class="supportNote">Facultatif. Le jeu reste gratuit.</div>
   </div>
 </div>
 
@@ -317,7 +421,9 @@
     <h2 id="endTitle">Atterrissage</h2>
     <div id="endScore">0</div>
     <div id="endDetail"></div>
+    <div id="scoreLines"></div>
     <button class="btn" id="retryBtn">↻&nbsp; REESSAYER</button>
+    <button class="btn ghost" id="menuBtn">Changer de défi</button>
     <div class="support">
       <a class="btn ghost" target="_blank" rel="noopener"
          href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
@@ -334,7 +440,7 @@
     <p class="tagline">La bibliothèque Three.js n'a pu être récupérée depuis aucun
       des serveurs de secours (CDN). Vérifie ta connexion, puis réessaie.</p>
     <button class="btn" id="cdnRetry">↻&nbsp; Réessayer</button>
-    <div class="support"><div class="note">REDLINE DESCENT — V0.2.0 REALISTE DEPART AVION</div></div>
+    <div class="support"><div class="note">REDLINE DESCENT — V0.3.1 TACTILE SANS PAUSE</div></div>
   </div>
 </div>
 
@@ -344,13 +450,16 @@
    en fin de page : CDN principal, secours, puis erreur claire). */
 function initGame(){
 /* ================================================================
-   REDLINE DESCENT — V0.2.0 REALISTE DEPART AVION
-   Production originale. Aucun texte, lieu ni asset repris d'ailleurs.
-   Vol : portance / traînée, dive, flare, bank, roll, proximité
-   parois qui accélère, prise du sac rouge (ralenti 0,5 s),
-   parachute après la prise, score = hauteur d'ouverture.
+   REDLINE DESCENT — V0.3.1 TACTILE SANS PAUSE
+   Production originale. V0.3.1 : le tactile de pilotage ne met
+   jamais en pause (voir section pause). Aucun texte, lieu ni asset repris d'ailleurs.
+   Six défis sélectionnables (fjord, train, tempête, ville, glace,
+   gouffre), instructeur et certification par lieu, anneaux
+   optionnels, cible de précision, plateforme mobile bonus,
+   records localStorage par lieu. Départ avion, sac rouge unique,
+   catch + ralenti 0,5 s, parachute, score décomposé lisible.
    ================================================================ */
-var VERSION = 'V0.2.0 REALISTE DEPART AVION';
+var VERSION = 'V0.3.1 TACTILE SANS PAUSE';
 
 /* ---------- Canyon : géométrie logique (fonctions pures) ---------- */
 var CANYON_LENGTH = 1500;           // mètres, de z=0 vers z=-1500
@@ -394,6 +503,45 @@ function wallDistanceAt(x, y, z){
   return horiz / Math.sqrt(1 + slope*slope);
 }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+
+/* ---------- Collisions des décors (props) ----------
+   Chaque prop traversant du couloir a un volume de collision, ou est
+   placé hors couloir. Volumes simples : boîte, cylindre vertical,
+   arche (tore dans le plan XY à z fixe). group permet d'activer /
+   désactiver les décors génériques selon le lieu (pins, buissons). */
+var baseColliders = [];    // décors génériques (rochers, pins, buissons)
+var propColliders = [];    // base + props du lieu courant
+function addBoxCollider(list,x,y,z,hx,hy,hz,label,group){
+  list.push({ kind:'box', x:x,y:y,z:z,hx:hx,hy:hy,hz:hz,label:label,group:group||'',active:true });
+}
+function addCylCollider(list,x,z,r,y0,y1,label,group){
+  list.push({ kind:'cyl', x:x,z:z,r:r,y0:y0,y1:y1,label:label,group:group||'',active:true });
+}
+function addGateCollider(list,x,y,z,rx,ry,tube,label){
+  list.push({ kind:'gate', x:x,y:y,z:z,rx:rx,ry:ry,tube:tube,label:label,group:'',active:true });
+}
+function propCollisionAt(x,y,z,radius){
+  for (var i=0;i<propColliders.length;i++){
+    var c=propColliders[i];
+    if (!c.active) continue;
+    if (c.kind==='box'){
+      if (Math.abs(x-c.x)<c.hx+radius && Math.abs(y-c.y)<c.hy+radius &&
+          Math.abs(z-c.z)<c.hz+radius) return c.label;
+    } else if (c.kind==='cyl'){
+      if (y>c.y0-radius && y<c.y1+radius){
+        var dx=x-c.x, dz=z-c.z, rr=c.r+radius;
+        if (dx*dx+dz*dz<rr*rr) return c.label;
+      }
+    } else if (c.kind==='gate'){
+      if (Math.abs(z-c.z)<c.tube+radius && y>c.y-2){
+        var q=Math.sqrt(Math.pow((x-c.x)/c.rx,2)+Math.pow((y-c.y)/c.ry,2));
+        var band=c.tube/Math.min(c.rx,c.ry)+0.03;
+        if (q>1-band && q<1+band) return c.label;
+      }
+    }
+  }
+  return null;
+}
 function lerp(a,b,t){ return a+(b-a)*t; }
 
 /* ---------- Physique de vol (fonction pure, testable) ----------
@@ -421,6 +569,100 @@ function stepFlight(s, pitchIn, bankIn, wallDist, dt, sens, reach){
   s.yaw += yawRate * dt;
   var vh = Math.cos(s.pitch) * s.speed;
   return { vx: Math.sin(s.yaw)*vh, vy: vy, vz: -Math.cos(s.yaw)*vh, prox: prox, sink: sink };
+}
+
+
+/* ---------- Six défis : lieux, instructeurs, certifications ----------
+   Principes génériques de leçons de vol : un instructeur par lieu,
+   une certification Bronze / Argent / Or, des anneaux optionnels,
+   une cible d'atterrissage de précision et une plateforme mobile
+   bonus. Noms, textes et visuels 100 % originaux.                 */
+var LIEUX = [
+ { id:'fjord', wallV:[0.30,0.48,0.36], wallMix:0.72, floorV:[0.28,0.50,0.24], floorMix:0.72, hemiI:0.9, name:'Fjord aux cascades', sub:'Cascade · arche · village · prairie',
+   desc:'Eau verte, chute d’eau, arche de pierre et maisons du village.',
+   instructor:'Mara Voss', quote:'« L’arche est ton repère, pas ton obstacle : vise son centre, puis laisse la prairie te recevoir. »',
+   lesson:'Leçon : passer l’arche, anneaux au-dessus de l’eau, atterrissage en prairie.',
+   platform:'la barge du village', cert:[105,155,210], weather:'spray',
+   grad:['#1b6f8e','#7fc46a'],
+   sky:{zen:[0.13,0.36,0.68],mid:[0.42,0.66,0.86],hor:[0.84,0.91,0.94]},
+   fog:0xc7dde8, fogNear:340, fogFar:1700, sun:0xfff0d4, sunI:2.35,
+   hemiSky:0xbfdcff, hemiGround:0x5d7a4a, wall:0x9db8a4, floor:0x86b06a,
+   river:0x1f8fae, leaf:0x2e6b3a, dust:0xe8f4ff },
+ { id:'train', wallV:[0.7,0.55,0.4], wallMix:0, floorV:[0.6,0.5,0.38], floorMix:0, hemiI:0.85, name:'Canyon du train', sub:'Train · tunnel · signaux',
+   desc:'Une voie ferrée au fond du canyon, un train qui croise, un tunnel à franchir.',
+   instructor:'Hugo Perrin', quote:'« Le train ne t’attendra pas. Survole la voie, lis les signaux, et sors du tunnel en gardant ta hauteur. »',
+   lesson:'Leçon : suivre la voie, franchir le portail du tunnel, poser près du wagon-plateforme.',
+   platform:'le wagon-plateforme', cert:[110,160,215], weather:'none',
+   grad:['#8a4b2a','#d9a05a'],
+   sky:{zen:[0.16,0.38,0.72],mid:[0.45,0.66,0.88],hor:[0.86,0.90,0.94]},
+   fog:0xc3d9e8, fogNear:320, fogFar:1650, sun:0xfff0d4, sunI:2.35,
+   hemiSky:0xbfdcff, hemiGround:0x9a6a42, wall:0xffffff, floor:0xffffff,
+   river:0x2b7ea6, leaf:0x2a4d2e, dust:0xffe8c8 },
+ { id:'tempete', wallV:[0.34,0.40,0.46], wallMix:0.55, floorV:[0.10,0.29,0.39], floorMix:0.72, hemiI:1.05, name:'Tempête en mer', sub:'Phare · porte-avions · éclairs',
+   desc:'Mer déchaînée, phare dans la brume, pont de porte-avions et éclairs.',
+   instructor:'Inès Kade', quote:'« En tempête, on ne lutte pas contre le vent : on le lit. Le phare te donne l’axe, le pont te donne la cible. »',
+   lesson:'Leçon : tenir l’axe du phare sous la pluie, anneaux entre les rafales, ponton mobile en bonus.',
+   platform:'le ponton de secours', cert:[100,150,205], weather:'rain',
+   grad:['#22344d','#4d7a96'],
+   sky:{zen:[0.10,0.16,0.28],mid:[0.24,0.34,0.48],hor:[0.52,0.62,0.72]},
+   fog:0x5d7284, fogNear:180, fogFar:1150, sun:0xbcccda, sunI:1.55,
+   hemiSky:0x8aa4ba, hemiGround:0x2c3e4c, wall:0x5d6d78, floor:0x1d4d66,
+   river:0x2e7d9e, leaf:0x24382e, dust:0xcfe0ee },
+ { id:'ville', wallV:[0.23,0.27,0.37], wallMix:0.6, floorV:[0.15,0.18,0.25], floorMix:0.7, hemiI:0.75, name:'Ville sous la pluie', sub:'Nuit · pont · toits de verre',
+   desc:'Descente nocturne entre les tours, pont illuminé et toits de verre ruisselants.',
+   instructor:'Noah Serrat', quote:'« La nuit, les fenêtres dessinent le couloir. Reste au centre des lumières et méfie-toi des toits de verre. »',
+   lesson:'Leçon : couloir de lumières, passage du pont, anneaux au-dessus des toits, terrasse mobile en bonus.',
+   platform:'la terrasse mobile', cert:[105,155,210], weather:'rain',
+   grad:['#141c3a','#3a5a8e'],
+   sky:{zen:[0.02,0.04,0.12],mid:[0.07,0.12,0.28],hor:[0.30,0.34,0.48]},
+   fog:0x1c2742, fogNear:200, fogFar:1250, sun:0x9fb6dd, sunI:0.75,
+   hemiSky:0x546a96, hemiGround:0x1a2030, wall:0x4a5468, floor:0x2c3444,
+   river:0x1d3a5e, leaf:0x1e3028, dust:0xbcd2ee },
+ { id:'glace', wallV:[0.58,0.76,0.92], wallMix:0.95, floorV:[0.74,0.86,0.96], floorMix:0.92, hemiI:0.95, name:'Glace et avalanche', sub:'Crevasse · séracs · avalanche',
+   desc:'Glacier bleu, crevasses ouvertes et avalanche qui dévale le versant.',
+   instructor:'Lina Brandt', quote:'« Sur la glace, tout glisse, même le regard. Choisis ta ligne tôt et ne la quitte plus des yeux. »',
+   lesson:'Leçon : ligne au-dessus des crevasses, anneaux entre les séracs, traîneau mobile en bonus.',
+   platform:'le traîneau de secours', cert:[100,150,205], weather:'snow',
+   grad:['#7fb8d9','#eaf6fc'],
+   sky:{zen:[0.30,0.52,0.80],mid:[0.62,0.78,0.92],hor:[0.92,0.96,0.99]},
+   fog:0xdcecf4, fogNear:260, fogFar:1400, sun:0xffffff, sunI:2.0,
+   hemiSky:0xd8ecff, hemiGround:0xaac4d4, wall:0xdcebf4, floor:0xe8f2f8,
+   river:0x7fc4de, leaf:0x3a5a52, dust:0xffffff },
+ { id:'gouffre', wallV:[0.20,0.40,0.24], wallMix:0.75, floorV:[0.18,0.40,0.20], floorMix:0.78, hemiI:0.9, name:'Gouffre de la forêt', sub:'Forêt · lac turquoise · oiseaux',
+   desc:'Un gouffre au cœur de la forêt, un lac turquoise et des oiseaux en thermique.',
+   instructor:'Tomás Rey', quote:'« Les oiseaux connaissent la ligne. Suis leur thermique, survole le gouffre, et le lac te montrera la sortie. »',
+   lesson:'Leçon : suivre les oiseaux, anneaux au-dessus du gouffre, radeau mobile sur le lac en bonus.',
+   platform:'le radeau du lac', cert:[105,155,210], weather:'petals',
+   grad:['#17452e','#2e9e8e'],
+   sky:{zen:[0.12,0.34,0.60],mid:[0.38,0.62,0.80],hor:[0.80,0.90,0.88]},
+   fog:0xbcd8cc, fogNear:280, fogFar:1450, sun:0xfff2d8, sunI:2.2,
+   hemiSky:0xbfe0d2, hemiGround:0x2e4d34, wall:0x7d9a7a, floor:0x4d7a4a,
+   river:0x17b8a6, leaf:0x1e5a34, dust:0xd8f2dc }
+];
+function lieuById(id){ for (var i=0;i<LIEUX.length;i++) if (LIEUX[i].id===id) return LIEUX[i]; return LIEUX[0]; }
+var currentLieu = LIEUX[1];
+try{
+  var qLieu = (location.search.match(/[?&]lieu=([a-z]+)/)||[])[1];
+  var savedLieu = qLieu || localStorage.getItem('redline-lieu');
+  if (savedLieu) currentLieu = lieuById(savedLieu);
+}catch(e){}
+function loadRecords(){
+  try{ return JSON.parse(localStorage.getItem('redline-records-v3')||'{}') || {}; }catch(e){ return {}; }
+}
+function recordFor(id){ return loadRecords()[id] || null; }
+function certFor(lieu, total){
+  if (total >= lieu.cert[2]) return 'Or';
+  if (total >= lieu.cert[1]) return 'Argent';
+  if (total >= lieu.cert[0]) return 'Bronze';
+  return '';
+}
+function saveRecord(lieu, total, openScore, rings){
+  var recs = loadRecords(), prev = recs[lieu.id];
+  if (prev && prev.score >= total) return false;
+  recs[lieu.id] = { score:total, open:openScore, rings:rings,
+    cert:certFor(lieu,total), date:new Date().toISOString().slice(0,10) };
+  try{ localStorage.setItem('redline-records-v3', JSON.stringify(recs)); }catch(e){}
+  return true;
 }
 
 /* ---------- Réglages ---------- */
@@ -466,7 +708,8 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 var scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xc3d9e8, 320, 1650);           // brume atmosphérique
 var camera = new THREE.PerspectiveCamera(68, 1, 0.1, 4200);
-scene.add(new THREE.HemisphereLight(0xbfdcff, 0x9a6a42, 0.85));
+var hemiLight = new THREE.HemisphereLight(0xbfdcff, 0x9a6a42, 0.85);
+scene.add(hemiLight);
 var sunDir = new THREE.Vector3(0.55, 0.78, 0.35).normalize();
 var sun = new THREE.DirectionalLight(0xfff0d4, 2.35);
 sun.castShadow = true;
@@ -484,13 +727,14 @@ var sky = new THREE.Mesh(
   new THREE.SphereGeometry(3600, 24, 14),
   new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite:false, fog:false,
-    uniforms:{ sunDir:{ value:sunDir } },
+    uniforms:{ sunDir:{ value:sunDir }, zen:{ value:new THREE.Color(0.16,0.38,0.72) },
+      mid:{ value:new THREE.Color(0.45,0.66,0.88) }, hor:{ value:new THREE.Color(0.86,0.90,0.94) } },
     vertexShader:'varying vec3 vDir; void main(){ vDir=normalize(position); '+
       'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader:'varying vec3 vDir; uniform vec3 sunDir; void main(){'+
+    fragmentShader:'varying vec3 vDir; uniform vec3 sunDir; uniform vec3 zen; uniform vec3 mid; uniform vec3 hor; void main(){'+
       ' float h=clamp(vDir.y,-0.08,1.0);'+
-      ' vec3 zen=vec3(0.16,0.38,0.72); vec3 mid=vec3(0.45,0.66,0.88);'+
-      ' vec3 hor=vec3(0.86,0.90,0.94);'+
+      ''+
+      ''+
       ' vec3 col=mix(hor,mid,smoothstep(0.0,0.18,h));'+
       ' col=mix(col,zen,smoothstep(0.15,0.65,h));'+
       ' float s=max(dot(vDir,sunDir),0.0);'+
@@ -659,22 +903,25 @@ function wallPoints(side){
       var out = hw + t*t*46 + wallJag(z, t, side)*(0.35+t*0.65);
       var col = strata(y, Math.floor(-z/14)+i*3+side);
       if (t>0.9) col=[col[0]*0.75+0.10, col[1]*0.8+0.14, col[2]*0.7+0.05]; // transition végétale
-      if (t===1) col=[0.30,0.44,0.24];                 // herbe sur le rebord
+      if (t===1) col=[0.16,0.34,0.14];                 // herbe sur le rebord
       pts.push([c + side*out, y, col[0],col[1],col[2]]);
     }
-    pts.push([c + side*(hw+150), h+7, 0.30,0.52,0.28]);  // plateau herbeux
-    pts.push([c + side*(hw+420), h+26, 0.34,0.54,0.32]); // arrière-plan lointain
+    pts.push([c + side*(hw+150), h+7, 0.18,0.38,0.16]);  // plateau herbeux
+    pts.push([c + side*(hw+420), h+26, 0.20,0.40,0.18]); // arrière-plan lointain
     return pts;
   };
 }
-scene.add(buildRibbon(9, wallPoints(-1)));
-scene.add(buildRibbon(9, wallPoints( 1)));
-scene.add(buildRibbon(14, function(z){                 // sol du canyon : sable + gravier
+var wallMeshL = buildRibbon(9, wallPoints(-1)); scene.add(wallMeshL);
+var wallMeshR = buildRibbon(9, wallPoints( 1)); scene.add(wallMeshR);
+[wallMeshL,wallMeshR].forEach(function(m){ m.material.userData.origMap=m.material.map; });
+var floorMesh = buildRibbon(14, function(z){           // sol du canyon : sable + gravier
   var c=centerAt(z), hw=halfWidthAt(z)+8;
   var n = 0.90 + Math.sin(z*0.21)*0.06 + Math.sin(z*0.043+2)*0.08;
   return [[c-hw,0,0.50*n,0.40*n,0.30*n],[c-hw*0.55,0.15,0.63*n,0.52*n,0.38*n],[c-hw*0.18,0.05,0.57*n,0.46*n,0.34*n],
           [c+hw*0.18,0.05,0.59*n,0.48*n,0.35*n],[c+hw*0.55,0.15,0.64*n,0.53*n,0.39*n],[c+hw,0,0.50*n,0.40*n,0.30*n]];
-}));
+});
+scene.add(floorMesh);
+floorMesh.material.userData.origMap=floorMesh.material.map;
 /* Rivière : surface réfléchissante, micro-vagues animées via bump défilant */
 var riverBump = rockTex.bump.clone(); riverBump.needsUpdate = true;
 var riverMat = new THREE.MeshStandardMaterial({ color:0x2b7ea6, roughness:0.07,
@@ -685,6 +932,7 @@ var river = buildRibbon(14, function(z){
 }, riverMat);
 river.receiveShadow = false; scene.add(river);
 
+var scatterLeaves=null, bushesRef=null, scatterRocks=null, scatterPines=null;
 /* --- Rochers et pins sur les rebords --- */
 (function scatter(){
   var m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), seed=7;
@@ -702,8 +950,10 @@ river.receiveShadow = false; scene.add(river);
     m.compose(new THREE.Vector3(x,s*0.35,z), q,
       new THREE.Vector3(s*(0.7+rnd()*0.7), s*(0.55+rnd()*0.6), s*(0.7+rnd()*0.7)));
     rocks.setMatrixAt(i,m);
+    addCylCollider(baseColliders, x, z, s*0.85, 0, s*0.95, 'un rocher', 'rocks');
   }
   rocks.castShadow = true; rocks.receiveShadow = true; scene.add(rocks);
+  scatterRocks = rocks;
   /* Pins : tronc + trois étages de feuillage, sur rebords et corniches */
   var NP=340;
   var trunkMat = new THREE.MeshStandardMaterial({ color:0x5a3d26, roughness:0.95 });
@@ -725,6 +975,7 @@ river.receiveShadow = false; scene.add(river);
     m.compose(new THREE.Vector3(x2,y2+5.2*s2,z2), q, new THREE.Vector3(s2,s2,s2)); layer1.setMatrixAt(j,m);
     m.compose(new THREE.Vector3(x2,y2+7.6*s2,z2), q, new THREE.Vector3(s2,s2,s2)); layer2.setMatrixAt(j,m);
     m.compose(new THREE.Vector3(x2,y2+9.8*s2,z2), q, new THREE.Vector3(s2,s2,s2)); layer3.setMatrixAt(j,m);
+    addCylCollider(baseColliders, x2, z2, 2.1*s2, y2, y2+11.5*s2, 'un pin', 'pines');
   }
   var tint = new THREE.Color();
   for (var ci3=0; ci3<NP; ci3++){
@@ -733,6 +984,8 @@ river.receiveShadow = false; scene.add(river);
     tint.offsetHSL(0.01, 0, 0.045); layer2.setColorAt(ci3, tint);
   }
   [trunks,layer1,layer2,layer3].forEach(function(o){ o.castShadow=true; scene.add(o); });
+  scatterLeaves=[layer1,layer2,layer3];
+  scatterPines=[trunks,layer1,layer2,layer3];
   /* Buissons secs sur les pentes basses */
   var bushes = new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,6),
     new THREE.MeshStandardMaterial({ color:0x55663a, roughness:0.95, flatShading:true }), 240);
@@ -743,8 +996,9 @@ river.receiveShadow = false; scene.add(river);
     m.compose(new THREE.Vector3(x3, t3*wallHeightAt(z3)+s3*0.4, z3), q,
       new THREE.Vector3(s3,s3*0.62,s3));
     bushes.setMatrixAt(b,m);
+    addCylCollider(baseColliders, x3, z3, s3*0.9, t3*wallHeightAt(z3), t3*wallHeightAt(z3)+s3*1.1, 'un buisson', 'bushes');
   }
-  bushes.castShadow = true; scene.add(bushes);
+  bushes.castShadow = true; scene.add(bushes); bushesRef=bushes;
 })();
 
 /* --- Zone d'atterrissage --- */
@@ -757,6 +1011,13 @@ scene.add(targetRing);
 var targetDisc = new THREE.Mesh(
   new THREE.CircleGeometry(3.2, 24),
   new THREE.MeshBasicMaterial({ color:0xe5322d, side:THREE.DoubleSide }));
+[30,60].forEach(function(r){
+  var rr=new THREE.Mesh(new THREE.RingGeometry(r-1.1,r+1.1,48),
+    new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.4,
+      side:THREE.DoubleSide }));
+  rr.rotation.x=-Math.PI/2;
+  rr.position.set(centerAt(LANDING_Z),0.55,LANDING_Z); scene.add(rr);
+});
 targetDisc.rotation.x = -Math.PI/2;
 targetDisc.position.set(centerAt(LANDING_Z), 0.65, LANDING_Z);
 scene.add(targetDisc);
@@ -832,6 +1093,550 @@ var dust, dustPos;
     transparent:true, opacity:0.5, depthWrite:false }));
   dust.frustumCulled=false; scene.add(dust);
 })();
+
+
+/* ---------- Décors des six défis, anneaux, plateforme mobile ----------
+   Le corridor de vol (parois, collisions, proximité) reste la colonne
+   vertébrale ; chaque lieu rethématise ciel, brume, parois, sol et
+   ajoute ses repères propres, ses anneaux optionnels et sa
+   plateforme mobile bonus près de la cible d'atterrissage.        */
+var envGroup = new THREE.Group(); scene.add(envGroup);
+var ringsGroup = new THREE.Group(); scene.add(ringsGroup);
+var platformGroup = new THREE.Group(); scene.add(platformGroup);
+var envAnim = { train:null, falls:[], beam:null, flock:[], avalanche:null };
+var ringMeshes = [];
+var platformPos = new THREE.Vector3(centerAt(-1285), 0.2, -1285);
+var envTime = 0;   // horloge du monde : gelée en pause et en fin de partie
+var lightning = new THREE.PointLight(0xcfe0ff, 0, 900);
+lightning.position.set(0, 260, -700); scene.add(lightning);
+var lightningT = 0, lightningNext = 3;
+
+function envMat(color, rough, emis, op){
+  var m = new THREE.MeshStandardMaterial({ color:color, roughness:(rough==null?0.85:rough),
+    metalness:0.05 });
+  if (emis){ m.emissive = new THREE.Color(emis); m.emissiveIntensity = 0.9; }
+  if (op!=null){ m.transparent = true; m.opacity = op; }
+  return m;
+}
+function eBox(parent,w,h,d,x,y,z,color,ry,emis){
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), envMat(color,0.85,emis));
+  m.position.set(x,y,z); if (ry) m.rotation.y = ry;
+  m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function eCyl(parent,rt,rb,h,x,y,z,color,seg){
+  var m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12), envMat(color,0.85));
+  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function eCone(parent,r,h,x,y,z,color,seg,op){
+  var m = new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||10), envMat(color,0.9,null,op));
+  m.position.set(x,y,z); m.castShadow = true; parent.add(m); return m;
+}
+function seeded(seed){ var s=seed; return function(){ s=(s*16807)%2147483647; return s/2147483647; }; }
+function sideX(z, side, extra){ return centerAt(z) + side*(halfWidthAt(z)+extra); }
+function instanced(geo, mat, list, colors){
+  var im = new THREE.InstancedMesh(geo, mat, list.length);
+  var m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler();
+  list.forEach(function(t,i){
+    e.set(t.rx||0, t.ry||0, t.rz||0); q.setFromEuler(e);
+    m4.compose(new THREE.Vector3(t.x,t.y,t.z), q,
+      new THREE.Vector3(t.sx||1, t.sy||1, t.sz||1));
+    im.setMatrixAt(i,m4);
+    if (colors) im.setColorAt(i, new THREE.Color(colors[i%colors.length]));
+  });
+  im.castShadow = true; im.receiveShadow = true; envGroup.add(im); return im;
+}
+var fallsTex = makeDetailTexture(function(x,S){
+  x.fillStyle='rgba(190,228,248,0.85)'; x.fillRect(0,0,S,S);
+  for (var i=0;i<S;i+=7){ x.fillStyle = (i%14)?'rgba(255,255,255,0.75)':'rgba(120,190,230,0.65)';
+    x.fillRect(i,0,3,S); }
+});
+var windowsTex = makeDetailTexture(function(x,S){
+  x.fillStyle='#232c3e'; x.fillRect(0,0,S,S);
+  var seed=53; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  for (var r=0;r<16;r++) for (var c=0;c<10;c++){
+    var lit = rnd()<0.62;
+    x.fillStyle = lit ? (rnd()<0.25?'#bfe0ff':'#ffd98a') : '#121926';
+    x.fillRect(8+c*25, 8+r*15, 15, 9);
+  }
+});
+
+function buildFjord(){
+  var rnd = seeded(101);
+  [[-620,1],[-980,-1],[-330,-1]].forEach(function(f){
+    var z=f[0], side=f[1], h=wallHeightAt(z);
+    var fall = new THREE.Mesh(new THREE.PlaneGeometry(17,h*0.92),
+      new THREE.MeshBasicMaterial({ map:fallsTex, transparent:true, opacity:0.68,
+        side:THREE.DoubleSide, depthWrite:false }));
+    fall.position.set(sideX(z,side,18), h*0.46, z);
+    fall.rotation.y = side*Math.PI/2 - side*0.38;
+    envGroup.add(fall); envAnim.falls.push(fall);
+    var foam = eCyl(envGroup, 9, 11, 0.7, sideX(z,side,-4), 0.6, z, 0xeaf6fc, 18);
+    foam.material = envMat(0xeaf6fc,0.4,null,0.85);
+    addCylCollider(propColliders, sideX(z,side,-4), z, 10, 0, 1.2, 'le bassin de la cascade');
+  });
+  var arch = new THREE.Mesh(new THREE.TorusGeometry(37,3.7,10,30,Math.PI),
+    envMat(0x5d6d62,0.98));
+  arch.position.set(centerAt(-780), 4, -780); arch.scale.set(1,1.55,1);
+  arch.castShadow = true; envGroup.add(arch);
+  addGateCollider(propColliders, centerAt(-780), 4, -780, 37, 57, 4.2, "l'arche de pierre");
+  var houses=[], roofs=[];
+  for (var i=0;i<34;i++){
+    var z=-1020-rnd()*380, side=rnd()<0.5?-1:1;
+    var x=sideX(z,side,58+rnd()*70);          // village sur le rebord, hors couloir
+    var y=wallHeightAt(z)+4;
+    var w=7+rnd()*5, h=5+rnd()*4;
+    houses.push({x:x,y:y+h/2,z:z,ry:rnd()*0.8-0.4,sx:w,sy:h,sz:w*0.85});
+    roofs.push({x:x,y:y+h+2.1,z:z,ry:Math.PI/4+(rnd()*0.8-0.4),sx:w*0.78,sy:4.2,sz:w*0.66});
+  }
+  instanced(new THREE.BoxGeometry(1,1,1), envMat(0xffffff,0.9), houses,
+    [0xb8433a,0xe8e0cc,0x3a6b8e,0xd9a441,0x7a4a3a]);
+  instanced(new THREE.ConeGeometry(1,1,4), envMat(0x3c3430,0.95), roofs);
+  var flowers=[];
+  for (var j=0;j<220;j++){
+    var z2=-150-rnd()*1250, side2=rnd()<0.5?-1:1;
+    flowers.push({x:centerAt(z2)+side2*(8+rnd()*22), y:0.8, z:z2, sx:0.55,sy:0.55,sz:0.55});
+  }
+  instanced(new THREE.SphereGeometry(1,6,5), envMat(0xffffff,0.7), flowers,
+    [0xffd23f,0xffffff,0xff8ab0,0xb48ae0]);
+  for (var b=0;b<9;b++){
+    var zb=-1150-b*26, bx=centerAt(zb)+(b%2?17:-18);
+    var bale=eCyl(envGroup,2.1,2.1,3,bx,2.1,zb,0xd9b95e,14);
+    bale.rotation.z = Math.PI/2;
+    addCylCollider(propColliders, bx, zb, 2.2, 0, 4.2, 'une botte de foin');
+  }
+}
+function buildTrain(){
+  var rnd = seeded(202), sleepers=[], ballast=[];
+  for (var z=60; z>=-1480; z-=7){
+    var x=centerAt(z)+15, yaw=Math.atan2(centerAt(z-10)-centerAt(z+10),20);
+    sleepers.push({x:x,y:0.35,z:z,ry:yaw,sx:4.6,sy:0.35,sz:1.1});
+    if (z%35===0) ballast.push({x:x,y:0.12,z:z,ry:yaw,sx:7,sy:0.25,sz:36});
+  }
+  instanced(new THREE.BoxGeometry(1,1,1), envMat(0x8a7a68,1), ballast);
+  instanced(new THREE.BoxGeometry(1,1,1), envMat(0x4a3826,1), sleepers);
+  [-1.45,1.45].forEach(function(off){
+    for (var z2=40; z2>=-1460; z2-=40){
+      var yaw2=Math.atan2(centerAt(z2-20)-centerAt(z2+20),40);
+      eBox(envGroup,0.28,0.3,41,centerAt(z2)+15+off,0.75,z2,0xb9c2cc,yaw2);
+    }
+  });
+  var train = new THREE.Group(); train.scale.setScalar(1.28); envGroup.add(train); envAnim.train = train;
+  var loco = eBox(train,4.6,4.4,15,0,3.4,0,0x24506e);
+  eBox(train,4.8,1.1,15.4,0,5.9,0,0xc1271f);
+  eBox(train,4.2,2.2,4,0,6.6,4.2,0x1d3049);
+  eCyl(train,0.55,0.7,1.8,0,7.2,-4.6,0x22282e,10);
+  var wagonCols=[0xb8433a,0x3a6b4a,0xd9a441,0x5a6b7a];
+  for (var w=0;w<4;w++){
+    eBox(train,4.4,3.8,12.5,0,3.1,15.5+w*14.5,wagonCols[w]);
+    eBox(train,4.6,0.5,12.9,0,5.25,15.5+w*14.5,0x2b3138);
+  }
+  for (var s=0;s<5;s++){
+    var zs=-520-s*190, side=s%2?1:-1;
+    eCyl(envGroup,0.22,0.22,6.4,sideX(zs,side,-3),3.2,zs,0x39424c,8);
+    eBox(envGroup,0.9,2.1,0.5,sideX(zs,side,-3),6.6,zs,0x1c222a);
+    var lamp=eBox(envGroup,0.5,0.5,0.2,sideX(zs,side,-3),7.1,zs+0.35,0x2aff66,0,0x2aff66);
+    lamp.castShadow=false;
+    addCylCollider(propColliders, sideX(zs,side,-3), zs, 0.9, 0, 7.8, 'un signal ferroviaire');
+  }
+  var portal = new THREE.Mesh(new THREE.TorusGeometry(30,5.5,10,28,Math.PI),
+    envMat(0x4d423a,1));
+  portal.position.set(centerAt(-920),2,-920); portal.scale.set(1.25,1.9,1);
+  portal.castShadow=true; envGroup.add(portal);
+  addGateCollider(propColliders, centerAt(-920), 2, -920, 37.5, 57, 6, 'le portail du tunnel');
+  [-1,1].forEach(function(side){
+    eBox(envGroup,26,86,10,sideX(-920,side,26),40,-920,0x5d4c3e,side*0.12);
+    addBoxCollider(propColliders, sideX(-920,side,26), 40, -920, 13, 43, 5, 'la paroi du tunnel');
+  });
+  eBox(envGroup,96,20,10,centerAt(-920),86,-920,0x5d4c3e);
+  addBoxCollider(propColliders, centerAt(-920), 86, -920, 48, 10, 5, 'la voûte du tunnel');
+  eBox(envGroup,13,3.4,1.2,centerAt(-920),66,-914,0xe8e0cc);
+  void rnd; void loco;
+}
+function buildTempete(){
+  var z=-700, x=sideX(z,-1,42), baseY=wallHeightAt(z)-6;
+  eCone(envGroup,26,30,x,baseY,z,0x3d4a54,9);
+  var bands=[0xf2f4f6,0xc1271f,0xf2f4f6,0xc1271f,0xf2f4f6];
+  for (var i=0;i<5;i++) eCyl(envGroup,4.6-i*0.35,5.1-i*0.35,9,x,baseY+16+i*9,z,bands[i],16);
+  eCyl(envGroup,3.6,3.6,4.4,x,baseY+63,z,0xffe9a8,12).material =
+    envMat(0xffe9a8,0.3,0xffd76a);
+  eCone(envGroup,4.6,4,x,baseY+67,z,0x22282e,12);
+  addCylCollider(propColliders, x, z, 26, baseY-15, baseY+15, 'le rocher du phare');
+  addCylCollider(propColliders, x, z, 5.4, baseY+10, baseY+69, 'le phare');
+  var beam = new THREE.Mesh(new THREE.ConeGeometry(9,180,18,1,true),
+    new THREE.MeshBasicMaterial({ color:0xffe9a8, transparent:true, opacity:0.10,
+      side:THREE.DoubleSide, depthWrite:false }));
+  beam.position.set(x,baseY+63,z); beam.rotation.z = Math.PI/2.15;
+  envGroup.add(beam); envAnim.beam = beam;
+  var cz=-1120, cx=centerAt(cz)-8;
+  eBox(envGroup,26,9,215,cx,3.2,cz,0x39424c);
+  eBox(envGroup,34,2.4,228,cx,9,cz,0x4d5866);
+  addBoxCollider(propColliders, cx, 5, cz, 17, 5.5, 114, 'le pont du porte-avions');
+  addBoxCollider(propColliders, cx+13, 18, cz+58, 3.5, 9, 10, "l'îlot du porte-avions");
+  for (var s=0;s<9;s++) eBox(envGroup,1.4,0.25,12,cx,10.35,cz-96+s*24,0xf2f4f6);
+  eBox(envGroup,7,17,20,cx+13,18,cz+58,0x424e5c);
+  eBox(envGroup,7.6,3,14,cx+13,27.5,cz+58,0x9fd4ee,0,0x5a8eae);
+  eCyl(envGroup,0.3,0.3,17,cx+13,36,cz+58,0x22282e,8);
+  for (var j=0;j<4;j++){
+    var jx=cx-10+(j%2)*9, jz=cz-70+Math.floor(j/2)*44;
+    var jet=eCone(envGroup,1.5,11,jx,11.6,jz,0x8a97a5,10);
+    jet.rotation.x=-Math.PI/2;
+    eBox(envGroup,8.5,0.28,2.6,jx,11.4,jz+2.4,0x76828f);
+    addBoxCollider(propColliders, jx, 11.5, jz, 4.3, 1.2, 5.5, 'un avion sur le pont');
+  }
+  var rnd=seeded(303), rocks=[];
+  for (var r=0;r<70;r++){
+    var zr=-120-rnd()*1280, side=rnd()<0.5?-1:1;
+    var rx=sideX(zr,side,-4-rnd()*10), rsx=2+rnd()*5, rsy=1.6+rnd()*4, rsz=2+rnd()*5;
+    rocks.push({x:rx,y:1.2,z:zr,ry:rnd()*3,sx:rsx,sy:rsy,sz:rsz});
+    addCylCollider(propColliders, rx, zr, Math.max(rsx,rsz)*0.8, 0, 1.2+rsy/2, 'un rocher en mer');
+  }
+  instanced(new THREE.DodecahedronGeometry(1,0), envMat(0x44525e,1), rocks);
+}
+function buildVille(){
+  var rnd=seeded(404), towers=[], roofs=[];
+  for (var i=0;i<110;i++){
+    var z=-60-rnd()*1400, side=rnd()<0.5?-1:1;
+    var h=40+rnd()*72, w=17+rnd()*15;
+    var x=sideX(z,side,46+rnd()*72);
+    towers.push({x:x,y:h/2-4,z:z,ry:(rnd()-0.5)*0.24,sx:w,sy:h,sz:w});
+    if (rnd()<0.42) roofs.push({x:x,y:h+3.4,z:z,ry:Math.PI/4,sx:w*0.66,sy:8+rnd()*6,sz:w*0.66});
+  }
+  var towerMat = new THREE.MeshStandardMaterial({ map:windowsTex,
+    emissive:0xffffff, emissiveMap:windowsTex, emissiveIntensity:1.15, roughness:0.7 });
+  instanced(new THREE.BoxGeometry(1,1,1), towerMat, towers);
+  var glass = new THREE.MeshStandardMaterial({ color:0x7fc4de, roughness:0.12,
+    metalness:0.25, transparent:true, opacity:0.62, emissive:0x2a5a74,
+    emissiveIntensity:0.55 });
+  instanced(new THREE.ConeGeometry(1,1,4), glass, roofs);
+  var bz=-760, bc=centerAt(bz);
+  eBox(envGroup,150,3,11,bc,44,bz,0x3d4c66);
+  addBoxCollider(propColliders, bc, 44, bz, 75, 1.6, 5.5, 'le tablier du pont');
+  for (var bl=0;bl<11;bl++){ var blamp=eBox(envGroup,1,1,1,bc-60+bl*12,47,bz,0xffd98a,0,0xffc45e); blamp.castShadow=false; }
+  [-1,1].forEach(function(side){
+    eBox(envGroup,5,86,7,bc+side*38,43,bz,0x39465c);
+    addBoxCollider(propColliders, bc+side*38, 43, bz, 2.6, 43, 3.6, 'un pylône du pont');
+    var lamp=eBox(envGroup,1.1,1.1,1.1,bc+side*38,88,bz,0xffd98a,0,0xffc45e);
+    lamp.castShadow=false;
+  });
+  var cableMat=new THREE.LineBasicMaterial({ color:0x9fc4e8, transparent:true, opacity:0.8 });
+  for (var c=0;c<12;c++){
+    var off=-66+c*12;
+    var pts=[new THREE.Vector3(bc+off,46,bz),
+             new THREE.Vector3(bc+(off<0?-38:38),86,bz)];
+    envGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cableMat));
+  }
+  for (var n=0;n<26;n++){
+    var zn=-160-n*50, side2=n%2?1:-1;
+    var neon=eBox(envGroup,0.6,4.5,2.2,sideX(zn,side2,16),26+(n%5)*7,zn,
+      n%3?0xff4d8e:0x38e0d4,0,n%3?0xff4d8e:0x38e0d4);
+    neon.castShadow=false;
+  }
+}
+function buildGlace(){
+  var rnd=seeded(505), spikes=[];
+  for (var i=0;i<190;i++){
+    var z=-80-rnd()*1360, side=rnd()<0.5?-1:1, onRim=rnd()<0.45;
+    var h=5+rnd()*17;
+    var spx=sideX(z,side,onRim?48+rnd()*80:-5-rnd()*13), sps=1.6+rnd()*3.2;
+    spikes.push({x:spx, y:(onRim?wallHeightAt(z):0)+h/2-1, z:z, ry:rnd()*3,
+      rz:(rnd()-0.5)*0.24, sx:sps, sy:h, sz:1.6+rnd()*3.2});
+    if (!onRim) addCylCollider(propColliders, spx, z, sps*1.05, 0, h-1, 'un sérac');
+  }
+  instanced(new THREE.ConeGeometry(1,1,7), envMat(0xcfe8f6,0.32), spikes,
+    [0xd8f0fc,0xa8d4ee,0xeaf8ff,0x8fc0e4]);
+  [-560,-980].forEach(function(z){
+    var crack=eBox(envGroup,halfWidthAt(z)*1.7,0.5,7,centerAt(z),0.35,z,0x0d2c44,0.18);
+    crack.material=envMat(0x0d2c44,0.25,0x14507e);
+    for (var k=0;k<9;k++){
+      var kx=centerAt(z)-halfWidthAt(z)+k*8, kz=z+(k%2?4.6:-4.6);
+      eCone(envGroup,1.6,6.5,kx,3,kz,0xbfe2f4,7);
+      addCylCollider(propColliders, kx, kz, 1.7, 0, 6.2, 'un bloc de glace');
+    }
+  });
+  var az=-850, ax=sideX(az,1,62);   // versant d'avalanche hors couloir
+  var slope=eCone(envGroup,44,96,ax,42,az,0xf4fafd,12);
+  slope.scale.set(1,1,1.7); slope.rotation.z=0.34;
+  var N=420, pos=new Float32Array(N*3);
+  for (var p=0;p<N;p++){
+    pos[p*3]=ax-34+Math.random()*40; pos[p*3+1]=Math.random()*86; pos[p*3+2]=az+(Math.random()-0.5)*70;
+  }
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var av=new THREE.Points(g,new THREE.PointsMaterial({ color:0xffffff,size:1.15,
+    transparent:true,opacity:0.85,depthWrite:false }));
+  av.frustumCulled=false; envGroup.add(av); envAnim.avalanche=av;
+}
+function buildGouffre(){
+  var rnd=seeded(606), trunks=[], crowns=[];
+  for (var i=0;i<300;i++){
+    var z=-40-rnd()*1440, side=rnd()<0.5?-1:1, onRim=rnd()<0.62;
+    var x=sideX(z,side,onRim?44+rnd()*120:-4-rnd()*10);
+    var y=onRim?wallHeightAt(z)+3:0, s=0.9+rnd()*1.5;
+    trunks.push({x:x,y:y+2.2*s,z:z,sx:s,sy:s,sz:s});
+    crowns.push({x:x,y:y+8.6*s,z:z,ry:rnd()*3,sx:3.4*s,sy:11*s,sz:3.4*s});
+    addCylCollider(propColliders, x, z, 2.6*s, y, y+14*s, 'un arbre de la forêt');
+  }
+  instanced(new THREE.CylinderGeometry(0.32,0.5,4.6,7), envMat(0x4a3421,1), trunks);
+  instanced(new THREE.ConeGeometry(1,1,9), envMat(0xffffff,0.95), crowns,
+    [0x1e5a34,0x2a6b3a,0x17452a,0x357a42]);
+  var gz=-700, gx=centerAt(gz)+10;
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(21,3.6,10,34), envMat(0x3d4a3a,1));
+  rim.rotation.x=Math.PI/2; rim.position.set(gx,1.4,gz); rim.castShadow=true; envGroup.add(rim);
+  var hole=eCyl(envGroup,20,15,3,gx,0.4,gz,0x06120c,30);
+  hole.material=envMat(0x06120c,1);
+  addCylCollider(propColliders, gx, gz, 24.5, 0, 5.2, 'le rebord du gouffre');
+  var lilies=[];
+  for (var l=0;l<60;l++){
+    var zl=-1050-rnd()*360;
+    lilies.push({x:centerAt(zl)+(rnd()-0.5)*36,y:0.75,z:zl,sx:1.6+rnd()*1.8,sy:0.22,sz:1.6+rnd()*1.8});
+  }
+  instanced(new THREE.CylinderGeometry(1,1,1,10), envMat(0x2e8e5a,0.7), lilies);
+  for (var b=0;b<12;b++){
+    var bird=new THREE.Group();
+    var wm=new THREE.MeshBasicMaterial({ color:0xf2f6f2, side:THREE.DoubleSide });
+    var wg=new THREE.BufferGeometry();
+    wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0.6,0,0,-0.6,2.6,0,-0.2],3));
+    wg.computeVertexNormals();
+    var wl=new THREE.Mesh(wg,wm), wr=new THREE.Mesh(wg,wm); wr.scale.x=-1;
+    bird.add(wl); bird.add(wr);
+    bird.userData={wl:wl,wr:wr,r:34+(b%4)*15,h:104+(b*13)%48,z:-420-b*72,ph:b*1.13,sp:0.2+(b%3)*0.04};
+    envGroup.add(bird); envAnim.flock.push(bird);
+  }
+}
+var ENV_BUILDERS = { fjord:buildFjord, train:buildTrain, tempete:buildTempete,
+  ville:buildVille, glace:buildGlace, gouffre:buildGouffre };
+
+function clearGroup(group){
+  while (group.children.length){
+    var o=group.children.pop();
+    o.traverse(function(n){
+      if (n.geometry) n.geometry.dispose();
+      if (n.material && n.material.map!==fallsTex && n.material.map!==windowsTex
+          && n.material.emissiveMap!==windowsTex) n.material.dispose();
+    });
+    group.remove(o);
+  }
+}
+/* Anneaux par lieu : [z, décalage latéral, altitude], sur les repères
+   de la leçon (arche, portail, pont, crevasses, gouffre…). */
+var RING_LAYOUTS = {
+  fjord:   [[-330,-14,82],[-620,14,88],[-780,0,42],[-980,-14,76],[-1180,0,58]],
+  train:   [[-320,15,64],[-560,8,78],[-920,0,44],[-1080,15,62],[-1240,6,52]],
+  tempete: [[-340,-10,92],[-700,-16,96],[-880,12,78],[-1120,-8,58],[-1260,0,48]],
+  ville:   [[-360,14,96],[-580,-14,88],[-760,0,30],[-980,12,82],[-1200,-8,56]],
+  glace:   [[-360,-12,88],[-560,0,64],[-850,16,84],[-980,-6,60],[-1200,10,52]],
+  gouffre: [[-420,12,104],[-700,10,58],[-900,-12,86],[-1120,0,54],[-1260,8,46]]
+};
+function buildRings(lieu){
+  clearGroup(ringsGroup); ringMeshes=[];
+  var layout=RING_LAYOUTS[lieu.id]||RING_LAYOUTS.train;
+  layout.forEach(function(spec){
+    var z=spec[0];
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(9.5,0.55,10,36),
+      new THREE.MeshStandardMaterial({ color:0xffd23f, roughness:0.35,
+        emissive:0xcc8f00, emissiveIntensity:0.85, transparent:true, opacity:0.96 }));
+    ring.position.set(centerAt(z)+spec[1], spec[2], z);
+    ring.userData={ hit:false, z:z };
+    ringsGroup.add(ring); ringMeshes.push(ring);
+  });
+}
+function resetRings(){
+  ringMeshes.forEach(function(r){
+    r.userData.hit=false; r.visible=true;
+    r.material.color.setHex(0xffd23f); r.material.emissive.setHex(0xcc8f00);
+    r.material.opacity=0.96;
+  });
+}
+function buildPlatform(lieu){
+  clearGroup(platformGroup);
+  var cols={ fjord:0x7a5a38, train:0x5a4a6b, tempete:0xc1542a,
+             ville:0x39465c, glace:0xb8433a, gouffre:0x6b4a2e };
+  var deck=eBox(platformGroup,18,1.8,12,0,0,0,cols[lieu.id]);
+  deck.receiveShadow=true;
+  eBox(platformGroup,15,0.35,9.5,0,1.05,0,0xf2f4f6);
+  var ring=new THREE.Mesh(new THREE.RingGeometry(4.6,6.4,32),
+    new THREE.MeshBasicMaterial({ color:0xe5322d, side:THREE.DoubleSide }));
+  ring.rotation.x=-Math.PI/2; ring.position.y=1.28; platformGroup.add(ring);
+  [[-8,-5],[8,-5],[-8,5],[8,5]].forEach(function(p){
+    var lamp=eBox(platformGroup,1,2.6,1,p[0],2.2,p[1],0xffd98a,0,0xffc45e);
+    lamp.castShadow=false;
+  });
+  if (lieu.id==='train'){
+    [-2.2,2.2].forEach(function(off){ eBox(platformGroup,1,1,15,off,-1.5,0,0x22282e); });
+  } else if (lieu.id==='glace'){
+    [-6,6].forEach(function(off){ eBox(platformGroup,1.2,0.5,14,off,-1.4,0,0x8a97a5); });
+  } else {
+    eBox(platformGroup,14,2.6,9,0,-2.1,0,0x2b3a44);
+  }
+  platformGroup.position.copy(platformPos);
+}
+function recolorRibbon(mesh, target, mix, keepGrass){
+  var attr=mesh.geometry.attributes.color;
+  if (!mesh.userData.origColors) mesh.userData.origColors=attr.array.slice();
+  var orig=mesh.userData.origColors;
+  for (var i=0;i<attr.count;i++){
+    // Plateau herbeux du rebord : garder le vert d'origine.
+    if (keepGrass && orig[i*3]<0.36 && orig[i*3+1]>orig[i*3]+0.14) continue;
+    var lum=(orig[i*3]+orig[i*3+1]+orig[i*3+2])/3;
+    for (var c=0;c<3;c++){
+      var o=orig[i*3+c];
+      // Teinte du lieu modulée par les strates d'origine (relief lisible),
+      // sans la carte roche brune qui écrasait glace/fjord/gouffre.
+      var themed=target[c]*(0.40+lum*0.52);
+      attr.array[i*3+c]=o+(themed-o)*mix;
+    }
+  }
+  attr.needsUpdate=true;
+}
+function applyLieuVisual(lieu){
+  sky.material.uniforms.zen.value.setRGB(lieu.sky.zen[0],lieu.sky.zen[1],lieu.sky.zen[2]);
+  sky.material.uniforms.mid.value.setRGB(lieu.sky.mid[0],lieu.sky.mid[1],lieu.sky.mid[2]);
+  sky.material.uniforms.hor.value.setRGB(lieu.sky.hor[0],lieu.sky.hor[1],lieu.sky.hor[2]);
+  scene.fog.color.setHex(lieu.fog); scene.fog.near=lieu.fogNear; scene.fog.far=lieu.fogFar;
+  sun.color.setHex(lieu.sun); sun.intensity=lieu.sunI;
+  hemiLight.color.setHex(lieu.hemiSky); hemiLight.groundColor.setHex(lieu.hemiGround);
+  wallMeshL.material.color.setHex(0xffffff);
+  wallMeshR.material.color.setHex(0xffffff);
+  floorMesh.material.color.setHex(0xffffff);
+  [wallMeshL,wallMeshR,floorMesh].forEach(function(m){
+    var wantMap = lieu.id==='train' ? m.material.userData.origMap : null;
+    if (m.material.map!==wantMap){ m.material.map=wantMap; m.material.needsUpdate=true; }
+  });
+  var keepGrass = (lieu.id==='fjord'||lieu.id==='train'||lieu.id==='gouffre');
+  recolorRibbon(wallMeshL, lieu.wallV, lieu.wallMix, keepGrass);
+  recolorRibbon(wallMeshR, lieu.wallV, lieu.wallMix, keepGrass);
+  recolorRibbon(floorMesh, lieu.floorV, lieu.floorMix);
+  hemiLight.intensity=lieu.hemiI;
+  riverMat.color.setHex(lieu.river);
+  river.visible = lieu.id!=='ville' && lieu.id!=='glace';
+  var showPines = (lieu.id==='fjord'||lieu.id==='train'||lieu.id==='gouffre');
+  if (scatterPines) scatterPines.forEach(function(o){ o.visible=showPines; });
+  if (bushesRef){ bushesRef.visible=showPines; bushesRef.material.color.setHex(lieu.leaf); }
+  if (scatterRocks) scatterRocks.material.color.setHex(
+    lieu.id==='glace'?0xbfe0f2:lieu.id==='fjord'?0x7d8f7a:lieu.id==='gouffre'?0x6d7f5e:
+    lieu.id==='ville'?0x4a5468:lieu.id==='tempete'?0x5d6d78:0xa87c58);
+  dust.material.color.setHex(lieu.dust);
+  dust.material.opacity = lieu.weather==='snow' ? 0.9 : 0.5;
+  dust.material.size = lieu.weather==='snow' ? 0.55 : 0.32;
+  birds.forEach(function(b){ b.visible = lieu.id!=='ville'; });
+  envAnim={ train:null, falls:[], beam:null, flock:[], avalanche:null };
+  propColliders = baseColliders.slice();
+  propColliders.forEach(function(c){
+    c.active = c.group==='rocks' ? true : showPines;
+  });
+  clearGroup(envGroup);
+  ENV_BUILDERS[lieu.id]();
+  buildRings(lieu);
+  buildPlatform(lieu);
+  weatherKind = lieu.weather;
+  rainLines.visible = lieu.weather==='rain';
+  snowPoints.visible = lieu.weather==='snow' || lieu.weather==='spray' || lieu.weather==='petals';
+  snowPoints.material.color.setHex(lieu.weather==='petals'?0xd8f2c8:
+    lieu.weather==='spray'?0xeaf6fc:0xffffff);
+}
+
+/* Météo locale : pluie en traits, neige / embruns / pollen en points */
+var weatherKind='none';
+var rainGeo=new THREE.BufferGeometry();
+var rainPos=new Float32Array(360*6);
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+var rainLines=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({
+  color:0xbdd8ee,transparent:true,opacity:0.55 }));
+rainLines.frustumCulled=false; rainLines.visible=false; scene.add(rainLines);
+var snowGeo=new THREE.BufferGeometry();
+var snowPos=new Float32Array(500*3);
+snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
+var snowPoints=new THREE.Points(snowGeo,new THREE.PointsMaterial({
+  color:0xffffff,size:0.7,transparent:true,opacity:0.85,depthWrite:false }));
+snowPoints.frustumCulled=false; snowPoints.visible=false; scene.add(snowPoints);
+(function seedWeather(){
+  for (var i=0;i<360;i++){
+    rainPos[i*6]=(Math.random()-0.5)*110; rainPos[i*6+1]=Math.random()*80;
+    rainPos[i*6+2]=(Math.random()-0.5)*110;
+    rainPos[i*6+3]=rainPos[i*6]+1.2; rainPos[i*6+4]=rainPos[i*6+1]+3.4;
+    rainPos[i*6+5]=rainPos[i*6+2];
+  }
+  for (var j=0;j<500;j++){
+    snowPos[j*3]=(Math.random()-0.5)*120; snowPos[j*3+1]=Math.random()*85;
+    snowPos[j*3+2]=(Math.random()-0.5)*120;
+  }
+})();
+function updateWeather(dt){
+  var now = envTime*1000;
+  var cp=camera.position, i;
+  if (rainLines.visible){
+    for (i=0;i<360;i++){
+      rainPos[i*6+1]-=dt*62; rainPos[i*6]+=dt*9; rainPos[i*6+2]+=dt*14;
+      rainPos[i*6+3]=rainPos[i*6]+1.2; rainPos[i*6+4]=rainPos[i*6+1]+3.4;
+      rainPos[i*6+5]=rainPos[i*6+2];
+      if (rainPos[i*6+1]<cp.y-42) rainPos[i*6+1]=cp.y+42;
+      if (rainPos[i*6]-cp.x>58) rainPos[i*6]-=116; if (rainPos[i*6]-cp.x<-58) rainPos[i*6]+=116;
+      if (rainPos[i*6+2]-cp.z>58) rainPos[i*6+2]-=116; if (rainPos[i*6+2]-cp.z<-58) rainPos[i*6+2]+=116;
+    }
+    rainGeo.attributes.position.needsUpdate=true;
+  }
+  if (snowPoints.visible){
+    var fall=weatherKind==='snow'?7:weatherKind==='spray'?3.5:2.2;
+    for (i=0;i<500;i++){
+      snowPos[i*3+1]-=dt*fall;
+      snowPos[i*3]+=Math.sin(now*0.001+i)*dt*3.2;
+      snowPos[i*3+2]+=dt*4.5;
+      if (snowPos[i*3+1]<cp.y-44) snowPos[i*3+1]=cp.y+44;
+      if (snowPos[i*3]-cp.x>62) snowPos[i*3]-=124; if (snowPos[i*3]-cp.x<-62) snowPos[i*3]+=124;
+      if (snowPos[i*3+2]-cp.z>62) snowPos[i*3+2]-=124; if (snowPos[i*3+2]-cp.z<-62) snowPos[i*3+2]+=124;
+    }
+    snowGeo.attributes.position.needsUpdate=true;
+  }
+  if (currentLieu.id==='tempete'){
+    lightningNext-=dt;
+    if (lightningNext<=0){
+      lightningT=0.34; lightningNext=2.6+Math.random()*5.5;
+      lightning.position.set(camera.position.x+(Math.random()-0.5)*420,300,
+        camera.position.z-260-Math.random()*420);
+      if (settings.sound && audio.ctx && game.mode==='fly') beep(52,0.7,'sawtooth',0.05);
+    }
+    if (lightningT>0){
+      lightningT-=dt;
+      lightning.intensity=(Math.sin(lightningT*46)>0?2.6:0.4)*Math.max(0,lightningT/0.34);
+    } else lightning.intensity=0;
+  } else lightning.intensity=0;
+}
+function updateEnvAnim(dt){
+  var t=envTime;   // plateforme, train, avalanche, météo : temps de jeu
+  fallsTex.offset.y-=dt*0.85;
+  if (envAnim.train){
+    var tz=120-((t*30)%1720);
+    envAnim.train.position.set(centerAt(tz)+15,0.8,tz);
+    envAnim.train.rotation.y=Math.atan2(centerAt(tz-12)-centerAt(tz+12),24);
+  }
+  if (envAnim.beam) envAnim.beam.rotation.y=t*0.55;
+  envAnim.flock.forEach(function(bird){
+    var u=bird.userData, a=t*u.sp+u.ph;
+    bird.position.set(centerAt(u.z)+Math.cos(a)*u.r,u.h+Math.sin(t*0.8+u.ph)*3,
+      u.z+Math.sin(a)*u.r);
+    bird.rotation.y=-a;
+    var flap=Math.sin(t*7.5+u.ph*3)*0.55;
+    u.wl.rotation.z=flap; u.wr.rotation.z=-flap;
+  });
+  if (envAnim.avalanche){
+    var p=envAnim.avalanche.geometry.attributes.position;
+    for (var i=0;i<p.count;i++){
+      var y=p.getY(i)-dt*(13+(i%7));
+      if (y<1) y=78+((i*37)%14);
+      p.setY(i,y); p.setX(i,p.getX(i)-dt*5.5);
+      if (p.getX(i)<sideX(-850,1,16)) p.setX(i,sideX(-850,1,58));
+    }
+    p.needsUpdate=true;
+  }
+  ringMeshes.forEach(function(r,i){
+    if (!r.userData.hit) r.rotation.z=Math.sin(t*1.6+i)*0.05;
+  });
+  var pz=-1285;
+  platformPos.set(centerAt(pz)+Math.sin(t*0.32)*24,0.2,pz);
+  platformGroup.position.copy(platformPos);
+  platformGroup.rotation.y=Math.cos(t*0.32)*0.05;
+  updateWeather(dt);
+}
 
 /* ---------- Pilote humain en wingsuit (proportions réalistes) ----------
    Repère local : tête vers -Z, dos vers +Y, envergure sur X.
@@ -1253,6 +2058,7 @@ function freshGame(){
     caught:false, catchSlowmo:0, openedAt:null, openScore:0,
     canopyOpen:0, rollT:0, rollDir:1, reach:false,
     time:0, failReason:'', landed:false, landingBonus:0,
+    rings:0, ringBonus:0, precision:0, platformBonus:0, prevZ:24, bagHeading:0,
     introT:0, introBagOut:false, introJumped:false, catchPose:0,
     planePos:new THREE.Vector3(centerAt(150), 158, 150), planeYaw:0
   };
@@ -1279,6 +2085,7 @@ function showBanner(html, secs){
 
 function resetRun(withIntro){
   game = freshGame();
+  resetRings();
   canopy.visible = false; bag.visible = true; ribbon.visible = true;
   pilot.visible = true;
   $('scorePop').classList.remove('show');
@@ -1306,18 +2113,20 @@ function resetRun(withIntro){
     game.speed = 44; game.pitch = -0.12;
     game.yaw = Math.atan2(centerAt(-140)-centerAt(24), 164);
     game.bagPos.set(centerAt(-235), 114, -235);
-    game.bagVel.set(0,-2.5,-19);
+    game.bagHeading = game.yaw;
+    game.bagVel.set(Math.sin(game.yaw)*20, -2.5, -Math.cos(game.yaw)*20);
     game.planePos.set(centerAt(120)+26, 178, 120);   // l'avion s'éloigne derrière
     game.planeYaw = 0.12;
     ribbonPts.forEach(function(p){ p.copy(game.bagPos); });
     camPos.set(game.pos.x - Math.sin(game.yaw)*6.9, game.pos.y+2.3, game.pos.z + Math.cos(game.yaw)*6.9);
     setObjective('Rattrape le <span class="red">sac rouge</span> — maintiens <b>B</b> / ATTEINDRE pour tendre le bras');
-    showBanner('DESCENTE !<small>Frôle les parois pour accélérer</small>', 1.4);
+    showBanner(currentLieu.name.toUpperCase()+' !<small>Frôle les parois, vise les anneaux dorés</small>', 1.6);
   }
   syncPilotMesh(0);
 }
 
 function startRun(withIntro){
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   initAudio();
   if (audio.ctx && audio.ctx.state==='suspended') audio.ctx.resume();
   $('startScreen').classList.add('hidden');
@@ -1340,10 +2149,13 @@ function enterFlyFromIntro(){
     var fwd = new THREE.Vector3(Math.sin(game.planeYaw),0,-Math.cos(game.planeYaw));
     game.bagPos.copy(game.pos).addScaledVector(fwd, 58);
     game.bagPos.y = game.pos.y - 16;
-    game.bagVel.set(0,-2.5,-19);
+    game.bagHeading = game.planeYaw;
+    game.bagVel.copy(fwd).multiplyScalar(34); game.bagVel.y = -5;
     ribbon.visible = true;
     ribbonPts.forEach(function(pt){ pt.copy(game.bagPos); });
   }
+  /* Si le sac est déjà sorti, on garde SA vitesse réelle d'intro :
+     aucun reset arbitraire, la traînée le ralentira en douceur. */
   setObjective('Rattrape le <span class="red">sac rouge</span> — maintiens <b>B</b> / ATTEINDRE pour tendre le bras');
   showBanner('RATTRAPE LE SAC !<small>Devant, plus bas — pique, tends le bras (B)</small>', 1.8);
 }
@@ -1359,7 +2171,8 @@ function skipIntro(){
     game.jumpVel = fwd.clone().multiplyScalar(40); game.jumpVel.y = -6;
     game.bagPos.copy(game.pos).addScaledVector(fwd, 58);
     game.bagPos.y = game.pos.y - 16;
-    game.bagVel.set(0,-2.5,-19);
+    game.bagHeading = game.planeYaw;
+    game.bagVel.copy(fwd).multiplyScalar(36); game.bagVel.y = -6;
     game.introBagOut = true; setLamps(true);
     ribbon.visible = true;
     ribbonPts.forEach(function(pt){ pt.copy(game.bagPos); });
@@ -1382,6 +2195,7 @@ window.addEventListener('keydown', function(ev){
   if (k==='enter' && game.paused) togglePause(false);
   else if (k==='enter' && game.mode==='end') startRun(false);
   if (k==='enter' && game.mode==='menu') startRun(true);
+  if (game.mode==='menu' && k>='1' && k<='6') selectLieu(LIEUX[Number(k)-1].id);
   if ((k===' '||k==='enter') && game.mode==='intro' && !game.paused) skipIntro();
 });
 window.addEventListener('keyup', function(ev){ keys[ev.key.toLowerCase()] = false; });
@@ -1409,8 +2223,8 @@ function tryParachute(){
   canopy.visible = true;
   $('scorePopN').textContent = game.openScore;
   $('scorePop').classList.add('show');
-  setTimeout(function(){ $('scorePop').classList.remove('show'); }, 2600);
-  setObjective('Parachute ouvert à <b>' + game.openScore + ' m</b> — vise la zone jaune, atterris en douceur');
+  scorePopTimer = 2.6;
+  setObjective('Sous voile — anneaux <b>+15</b> encore possibles · cible de précision <b>+50 max</b> ou '+currentLieu.platform+' <b>+60</b>');
   beep(660, 0.22, 'sine', 0.16); setTimeout(function(){ beep(880,0.25,'sine',0.14); }, 130);
   vibrate(60);
 }
@@ -1422,11 +2236,25 @@ function stickCenter(){
   var r = stickBase.getBoundingClientRect();
   return { x:r.left+r.width/2, y:r.top+r.height/2 };
 }
+/* V0.3.1 — tactile sans pause : chaque événement de pilotage est
+   consommé sur place (preventDefault + stopPropagation + capture du
+   pointeur). Aucun clic synthétique, aucun changement de focus, aucun
+   geste navigateur ne peut en sortir et atteindre pauseBtn ou la
+   fenêtre. Seuls pauseBtn, Start (manette) et P/Échap mettent en pause. */
+function consumeTouchEvent(ev){
+  if (ev.cancelable) ev.preventDefault();
+  ev.stopPropagation();
+}
+function capturePointer(el, ev){
+  try{ if (el.setPointerCapture) el.setPointerCapture(ev.pointerId); }catch(e){}
+}
 stickZone.addEventListener('pointerdown', function(ev){
+  consumeTouchEvent(ev);
   touch.active=true; touch.id=ev.pointerId; touch.ox=ev.clientX; touch.oy=ev.clientY;
-  stickZone.setPointerCapture(ev.pointerId);
+  capturePointer(stickZone, ev);
 });
 stickZone.addEventListener('pointermove', function(ev){
+  consumeTouchEvent(ev);
   if (!touch.active || ev.pointerId!==touch.id) return;
   var dx=(ev.clientX-touch.ox)/55, dy=(ev.clientY-touch.oy)/55;
   touch.bank = clamp(dx,-1,1);
@@ -1434,22 +2262,57 @@ stickZone.addEventListener('pointermove', function(ev){
   stickKnob.style.transform = 'translate(calc(-50% + '+(touch.bank*34)+'px), calc(-50% + '+(-touch.pitch*34)+'px))';
 });
 function stickEnd(ev){
+  consumeTouchEvent(ev);
   if (ev.pointerId!==touch.id) return;
   touch.active=false; touch.bank=0; touch.pitch=0;
   stickKnob.style.transform='translate(-50%,-50%)';
 }
 stickZone.addEventListener('pointerup', stickEnd);
 stickZone.addEventListener('pointercancel', stickEnd);
+stickZone.addEventListener('lostpointercapture', stickEnd);
 var touchReach=false;
 function bindHold(el, down, up){
-  el.addEventListener('pointerdown', function(ev){ ev.preventDefault(); el.classList.add('on'); down(); });
-  ['pointerup','pointercancel','pointerleave'].forEach(function(t){
-    el.addEventListener(t, function(){ el.classList.remove('on'); if(up) up(); });
+  el.addEventListener('pointerdown', function(ev){
+    consumeTouchEvent(ev);                 // pas de focus, pas de clic synthétique
+    capturePointer(el, ev);                // le relâchement reste sur ce bouton,
+    el.classList.add('on'); down();        // même si le doigt glisse hors zone
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){
+    el.addEventListener(t, function(ev){
+      consumeTouchEvent(ev);
+      el.classList.remove('on'); if(up) up();
+    });
   });
 }
 bindHold($('tRoll'), triggerRoll);
 bindHold($('tReach'), function(){ touchReach=true; }, function(){ touchReach=false; });
 bindHold($('tPara'), tryParachute);
+/* Ceinture et bretelles iOS/iframe : le clic synthétique qui suit un
+   toucher, les touch events de compatibilité et l'appui long sont
+   consommés en capture dans la zone tactile. Ils ne peuvent donc ni
+   cliquer pauseBtn, ni voler le focus, ni faire perdre le focus à la
+   fenêtre (ancien déclencheur d'auto-pause via window blur). */
+['click','contextmenu'].forEach(function(t){
+  $('touchUI').addEventListener(t, consumeTouchEvent, true);
+});
+['touchstart','touchmove','touchend','touchcancel'].forEach(function(t){
+  $('touchUI').addEventListener(t, consumeTouchEvent, { capture:true, passive:false });
+});
+/* Perte de focus de la fenêtre : reset des entrées SEULEMENT, sans
+   pause (le tactile de pilotage peut faire perdre le focus en iframe
+   ou sur iOS, voir V0.3.1). Évite les entrées coincées quand le
+   keyup / pointerup correspondant n'arrive jamais : touches clavier,
+   stick tactile et ATTEINDRE (reach) repartent à zéro. */
+function resetInputs(){
+  for (var k in keys) keys[k] = false;
+  touch.active = false; touch.id = null; touch.bank = 0; touch.pitch = 0;
+  stickKnob.style.transform = 'translate(-50%,-50%)';
+  touchReach = false;
+  document.querySelectorAll('.tbtn.on').forEach(function(el){
+    el.classList.remove('on');
+  });
+}
+window.addEventListener('blur', resetInputs);
 
 /* ---------- Entrées : manette ----------
    Interrogée à chaque image, y compris en pause et dans les menus :
@@ -1477,6 +2340,8 @@ function pollGamepad(){
     if (eLB) cycleTab(-1);
     if (eRB) cycleTab(1);
   } else if (game.mode==='menu' || game.mode==='end'){
+    if (game.mode==='menu' && eLB) cycleLieu(-1);
+    if (game.mode==='menu' && eRB) cycleLieu(1);
     if (eA) startRun(game.mode==='menu');
   } else if (game.mode==='intro'){
     if (eA) skipIntro();
@@ -1510,6 +2375,12 @@ function togglePause(force){
   if (game.mode!=='fly' && game.mode!=='canopy' && game.mode!=='intro') return;
   game.paused = (typeof force==='boolean') ? force : !game.paused;
   $('pause').classList.toggle('hidden', !game.paused);
+  // HUD de vol masqué pendant la pause, restauré à la reprise.
+  $('hud').classList.toggle('hidden', game.paused);
+  $('touchUI').classList.toggle('hidden', game.paused);
+  $('pauseBtn').classList.toggle('hidden', game.paused);
+  $('skipBtn').classList.toggle('hidden', game.paused || game.mode!=='intro');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (game.paused) drawMap();
 }
 var TAB_NAMES = ['carte','controles','reglages','sortie'];
@@ -1528,29 +2399,112 @@ function cycleTab(dir){
 document.querySelectorAll('.tab').forEach(function(tab){
   tab.addEventListener('click', function(){ activateTab(tab.dataset.tab); });
 });
-$('pauseBtn').addEventListener('click', function(){ togglePause(); });
+/* pauseBtn explicite : bascule sur le click SEUL, jamais sur le
+   pointerdown. Un appui, court ou long (> 700 ms), ne produit donc
+   qu'un seul click et une seule bascule — l'ancien couple
+   pointerdown + fenêtre de 700 ms rebasculait après un appui long.
+   Le click clavier (Entrée sur le bouton focalisé, detail === 0)
+   bascule de la même façon, une seule fois. Le pointerdown n'est
+   pas preventDefault : le click natif doit toujours être émis,
+   même après un appui long. */
+$('pauseBtn').addEventListener('pointerdown', function(ev){
+  ev.stopPropagation();
+});
+$('pauseBtn').addEventListener('click', function(ev){
+  consumeTouchEvent(ev);
+  togglePause();
+});
+$('pauseBtn').addEventListener('contextmenu', consumeTouchEvent);
 $('resumeBtn').addEventListener('click', function(){ togglePause(false); });
 $('restartBtn').addEventListener('click', function(){ startRun(false); });
-$('quitBtn').addEventListener('click', function(){
-  game = freshGame(); game.mode='menu';
-  $('pause').classList.add('hidden'); $('hud').classList.add('hidden');
-  $('touchUI').classList.add('hidden'); $('pauseBtn').classList.add('hidden');
-  $('skipBtn').classList.add('hidden');
-  $('startScreen').classList.remove('hidden');
-});
+$('quitBtn').addEventListener('click', goMenu);
+$('changeLieuBtn').addEventListener('click', goMenu);
+$('menuBtn').addEventListener('click', goMenu);
 $('launchBtn').addEventListener('click', function(){ startRun(true); });
 $('skipBtn').addEventListener('click', function(){ skipIntro(); });
-/* Auto-pause : onglet masque, fenetre perdue, page fermee en arriere-plan. */
+/* Auto-pause V0.3.1 : UNIQUEMENT si l'onglet est réellement masqué
+   (visibilityState === 'hidden', signal sûr). Sur iOS et en iframe, un
+   toucher de pilotage peut faire perdre le focus à la fenêtre ou
+   émettre un pagehide parasite : perdre le focus ne met donc jamais
+   en pause (le blur ne fait que reset les entrées, voir resetInputs).
+   Seuls pauseBtn, Start (manette), P/Échap — et l'onglet masqué. */
 function autoPause(){
   if (!game.paused && (game.mode==='fly'||game.mode==='canopy'||game.mode==='intro'))
     togglePause(true);
 }
 document.addEventListener('visibilitychange', function(){
-  if (document.hidden) autoPause();
+  if (document.visibilityState === 'hidden' && document.hidden) autoPause();
 });
-window.addEventListener('blur', autoPause);
-window.addEventListener('pagehide', autoPause);
 $('retryBtn').addEventListener('click', function(){ startRun(false); });
+
+
+/* ---------- Sélection du défi, instructeur, records ---------- */
+function refreshLieuUI(){
+  var grid=$('lieuxGrid'); grid.innerHTML='';
+  LIEUX.forEach(function(lieu, idx){
+    var rec=recordFor(lieu.id);
+    var btn=document.createElement('button');
+    btn.className='lieu'+(lieu.id===currentLieu.id?' sel':'');
+    btn.style.background='linear-gradient(135deg,'+lieu.grad[0]+','+lieu.grad[1]+')';
+    btn.setAttribute('aria-label', lieu.name);
+    btn.innerHTML='<span class="lieuNum">'+(idx+1)+'</span>'+
+      '<span class="lieuName">'+lieu.name+'</span>'+
+      '<span class="lieuSub">'+lieu.sub+'</span>'+
+      '<span class="lieuRec">'+(rec
+        ? 'Record '+rec.score+' pts'+(rec.cert?' · '+rec.cert:'')+' · anneaux '+rec.rings+'/5'
+        : 'Aucun record — à toi de jouer')+'</span>';
+    btn.addEventListener('click', function(){ selectLieu(lieu.id); });
+    grid.appendChild(btn);
+  });
+  $('instructorBox').innerHTML=
+    '<b>'+currentLieu.instructor+'</b>, instructeur — '+currentLieu.quote+
+    '<span class="lesson">'+currentLieu.lesson+
+    ' Certification : Bronze '+currentLieu.cert[0]+' · Argent '+currentLieu.cert[1]+
+    ' · Or '+currentLieu.cert[2]+' pts. Anneaux optionnels +15, cible de précision '+
+    'jusqu’à 50 (0 au-delà de 60 m), ou poser sur '+currentLieu.platform+' +60 sans précision cible : la plateforme paie plus, elle bouge.</span>';
+  $('launchBtn').innerHTML='✈&nbsp; SAUTER';
+  $('pauseLieu').textContent=currentLieu.name+' — '+currentLieu.lesson+
+    ' Instructeur : '+currentLieu.instructor+'. Certification Bronze '+
+    currentLieu.cert[0]+' / Argent '+currentLieu.cert[1]+' / Or '+currentLieu.cert[2]+' pts.';
+}
+function selectLieu(id){
+  currentLieu=lieuById(id);
+  try{ localStorage.setItem('redline-lieu', currentLieu.id); }catch(e){}
+  applyLieuVisual(currentLieu);
+  refreshLieuUI();
+  beep(520,0.1,'sine',0.07);
+}
+function cycleLieu(dir){
+  var idx=LIEUX.indexOf(currentLieu);
+  selectLieu(LIEUX[(idx+dir+LIEUX.length)%LIEUX.length].id);
+}
+function goMenu(){
+  game=freshGame(); game.mode='menu';
+  $('pause').classList.add('hidden'); $('endScreen').classList.add('hidden');
+  $('hud').classList.add('hidden'); $('touchUI').classList.add('hidden');
+  $('pauseBtn').classList.add('hidden'); $('skipBtn').classList.add('hidden');
+  $('startScreen').classList.remove('hidden');
+  resetRings(); refreshLieuUI();
+}
+function scoreTotal(){
+  return game.openScore + Math.round(game.bonus) + game.precision +
+         game.ringBonus + game.platformBonus;
+}
+function scoreLinesHtml(total, provisional){
+  var rows=[
+    ['Hauteur d’ouverture du parachute ('+game.openScore+' m)', '+'+game.openScore],
+    ['Anneaux optionnels ('+game.rings+'/5 × 15)', '+'+game.ringBonus],
+    ['Proximité des parois (plafond 30)', '+'+Math.round(game.bonus)],
+    ['Précision sur la cible (+50 max, 0 au-delà de 60 m)', '+'+game.precision],
+    ['Plateforme mobile ('+currentLieu.platform+', +60)', '+'+game.platformBonus]
+  ];
+  var html='<table class="scoreTable">';
+  rows.forEach(function(r){ html+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; });
+  html+='<tr class="total"><td>'+(provisional
+      ? 'Total provisoire — échec, non enregistré'
+      : 'Score total — '+currentLieu.name)+'</td><td>'+total+'</td></tr></table>';
+  return html;
+}
 
 function drawMap(){
   var cv=$('mapCanvas'), ctx=cv.getContext('2d');
@@ -1573,9 +2527,18 @@ function drawMap(){
   }
   ctx.beginPath(); ctx.arc(mx(game.pos.x), mz(game.pos.z), 6, 0, Math.PI*2);
   ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#e5322d'; ctx.lineWidth=2.5; ctx.stroke();
+  ringMeshes.forEach(function(r){
+    ctx.beginPath(); ctx.arc(mx(r.position.x), mz(r.position.z), 5, 0, Math.PI*2);
+    ctx.fillStyle=r.userData.hit?'#7be495':'#ffd23f'; ctx.fill();
+  });
+  ctx.fillStyle='#ff8ab0';
+  ctx.fillRect(mx(platformPos.x)-13, mz(platformPos.z)-4, 26, 8);
   ctx.fillStyle='#cfe3f5'; ctx.font='700 13px system-ui';
-  ctx.fillText('Départ', mx(centerAt(0))+12, mz(0)+4);
-  ctx.fillText('Atterrissage', mx(centerAt(LANDING_Z))+16, mz(LANDING_Z)+4);
+  ctx.fillText('Départ', mx(centerAt(0))+12, mz(0)+16);
+  ctx.textAlign='right';
+  ctx.fillText('Plateforme', mx(platformPos.x)-16, mz(platformPos.z)+4);
+  ctx.textAlign='left';
+  ctx.fillText('Atterrissage', mx(centerAt(LANDING_Z))+16, mz(LANDING_Z)+16);
 }
 
 /* ---------- Réglages UI ---------- */
@@ -1596,7 +2559,10 @@ syncSettingsUI();
 /* ---------- Fin de partie ---------- */
 function endRun(success, reason){
   game.mode='end'; game.landed=success; game.failReason=reason||'';
+  $('hud').classList.add('hidden');
   $('touchUI').classList.add('hidden');
+  $('pauseBtn').classList.add('hidden');
+  $('skipBtn').classList.add('hidden');
   if (!success){
     var flash=$('whiteFlash');
     flash.style.transition='none'; flash.style.opacity='1';       // échec : blanc plein
@@ -1606,23 +2572,34 @@ function endRun(success, reason){
     beep(120, 0.4, 'sawtooth', 0.14); vibrate([70,40,90]);
     $('endTitle').textContent='Échec';
     $('endTitle').style.color='#ff5a52';
-    $('endScore').textContent = game.caught ? game.openScore : 0;
-    $('endDetail').textContent = reason + '\nRetry immédiat : bouton, touche R ou Entrée — moins d\'une seconde pour repartir.';
+    // Échec : l'addition reste exacte, mais le total n'est pas enregistré.
+    $('endScore').textContent = scoreTotal();
+    $('scoreLines').innerHTML = scoreLinesHtml(scoreTotal(), true);
+    $('endDetail').textContent = reason + '\n' + currentLieu.instructor +
+      ' : « On recommence. La leçon, c’est la répétition. »' +
+      '\nRetry immédiat : bouton, touche R ou Entrée.';
   } else {
     beep(784,0.25,'sine',0.16); setTimeout(function(){beep(1046,0.35,'sine',0.16);},160);
     vibrate(50);
-    var total = game.openScore + Math.round(game.bonus) + game.landingBonus;
+    var total = scoreTotal();
+    var cert = certFor(currentLieu, total);
+    var isRecord = saveRecord(currentLieu, total, game.openScore, game.rings);
     $('endTitle').textContent='Atterrissage réussi !';
     $('endTitle').style.color='#7be495';
     $('endScore').textContent = total;
+    $('scoreLines').innerHTML = scoreLinesHtml(total);
     $('endDetail').textContent =
-      'Hauteur d\'ouverture : ' + game.openScore + ' m\n' +
-      'Bonus proximité parois : ' + Math.round(game.bonus) + ' pts\n' +
-      'Bonus atterrissage : ' + game.landingBonus + ' pts\n' +
-      'Score total ci-dessus. Ouvre plus haut, frôle plus fort, vise le centre jaune.';
+      (cert ? 'Certification ' + cert + ' — ' + currentLieu.name + ' !\n'
+            : 'Pas encore de certification (Bronze à ' + currentLieu.cert[0] + ' pts).\n') +
+      (isRecord ? 'Nouveau record sur ce lieu !\n'
+                : 'Record du lieu : ' + (recordFor(currentLieu.id)||{}).score + ' pts.\n') +
+      currentLieu.instructor + ' : ' + (cert==='Or'
+        ? '« Certification Or. Je n’ai plus rien à t’apprendre ici. »'
+        : cert ? '« Beau vol. La certification suivante est à portée d’aile. »'
+        : '« Le score se lit ligne par ligne : hauteur, anneaux, précision. Travaille la plus faible. »');
   }
   $('endScreen').classList.remove('hidden');
-  $('retryBtn').focus();
+  $('retryBtn').focus({ preventScroll:true });
 }
 
 /* ---------- Mise à jour ---------- */
@@ -1736,7 +2713,7 @@ function syncPilotMesh(dt){
   if (game.caught){
     // Sac toujours visible : en mains a la prise, puis sanglé devant le torse.
     bag.visible = true;
-    var sway = game.mode==='canopy' ? Math.sin(performance.now()*0.0022)*0.22 : 0;
+    var sway = game.mode==='canopy' ? Math.sin(envTime*2.2)*0.22 : 0;
     var fwdDist = game.mode==='canopy' ? 0.95 : 1.35;
     bag.position.set(game.pos.x + Math.sin(game.yaw)*fwdDist + Math.cos(game.yaw)*sway,
                      game.pos.y - (game.mode==='canopy' ? 1.15 : 0.62),
@@ -1827,9 +2804,12 @@ function updateIntro(dt){
   syncPilotMesh(dt);
 }
 
+var scorePopTimer = 0;
 function update(dtReal){
-  if (bannerTimer>0){ bannerTimer-=dtReal; if (bannerTimer<=0) bannerEl.classList.remove('show'); }
   if (game.paused || game.mode==='menu' || game.mode==='end') return;
+  if (bannerTimer>0){ bannerTimer-=dtReal; if (bannerTimer<=0) bannerEl.classList.remove('show'); }
+  if (scorePopTimer>0){ scorePopTimer-=dtReal;
+    if (scorePopTimer<=0) $('scorePop').classList.remove('show'); }
   if (game.mode==='intro'){ updateIntro(Math.min(dtReal,0.05)); return; }
   if (game.catchPose>0) game.catchPose -= dtReal;
   /* L'avion s'éloigne en arrière-plan pendant la descente */
@@ -1852,6 +2832,7 @@ function update(dtReal){
   if (game.mode==='fly'){
     var v = stepFlight(game, input.pitch, input.bank, wallDist, dt, settings.sens, game.reach);
     game.vy = v.vy; game.prox = v.prox;
+    game.prevZ = game.pos.z;
     game.pos.x += v.vx*dt; game.pos.y += v.vy*dt; game.pos.z += v.vz*dt;
     if (v.prox>0) game.bonus = Math.min(30, game.bonus + v.prox * dt * 10); // proximité plafonnée : la hauteur domine
     if (game.rollT>0) game.rollT -= dt;
@@ -1859,12 +2840,16 @@ function update(dtReal){
 
     /* Sac rouge : chute lente, dérive, ruban clignotant */
     if (!game.caught){
-      game.bagVel.y = Math.max(-4.2, game.bagVel.y - dt*0.4);
+      // Traînée du sac : vitesse d'intro conservée, puis dérive lente
+      // (13 m/s sur son cap, chute 4,2 m/s) atteinte progressivement.
+      var bagTarget = new THREE.Vector3(
+        Math.sin(game.bagHeading)*13, -4.2, -Math.cos(game.bagHeading)*13);
+      game.bagVel.lerp(bagTarget, 1-Math.exp(-dt*0.7));
       game.bagPos.addScaledVector(game.bagVel, dt);
       game.bagPos.x += Math.sin(game.time*1.7)*dt*2.2;
       var bc = centerAt(game.bagPos.z), bhw = halfWidthAt(game.bagPos.z);
       game.bagPos.x = clamp(game.bagPos.x, bc-bhw+5, bc+bhw-5);
-      if (game.bagPos.y < 4){ endRun(false,'Le sac rouge a touché le sol du canyon sans toi.'); return; }
+      if (game.bagPos.y < 4){ endRun(false,'Le sac rouge a touché le sol sans toi.'); return; }
       var dist = game.pos.distanceTo(game.bagPos);
       var catchRadius = game.reach ? 7.5 : 3.6;
       if (dist < catchRadius){
@@ -1874,7 +2859,7 @@ function update(dtReal){
         ribbon.visible = false;
         $('tPara').disabled = false;
         showBanner('SAC RÉCUPÉRÉ !<small>E / PARA : ouvre le parachute le plus haut possible</small>', 2.2);
-        setObjective('Sac en main ! Ouvre le parachute (<b>E</b>) — chaque mètre de hauteur compte');
+        setObjective('Sac en main ! Ouvre haut (<b>E</b>) — anneaux <b>'+game.rings+'/5</b> encore possibles sous voile, puis cible <b>+50 max</b> ou plateforme <b>+60</b>');
         beep(880,0.2,'sine',0.18); setTimeout(function(){beep(1318,0.3,'sine',0.16);},110);
         vibrate(80);
       }
@@ -1888,11 +2873,30 @@ function update(dtReal){
     var descent = lerp(16, 3.9, game.canopyOpen) + Math.max(0,-input.pitch)*2.2
                   - Math.max(0,input.pitch)*1.1;                   // flare sous voile
     game.vy = -Math.max(2.6, descent);
+    game.prevZ = game.pos.z;
     game.pos.x += Math.sin(game.yaw)*game.speed*dt;
     game.pos.z += -Math.cos(game.yaw)*game.speed*dt;
     game.pos.y += game.vy*dt;
     game.prox = 0;
   }
+  /* Anneaux : en vol libre ET sous voile (même règle, franchissement
+     du plan de l'anneau dans un sens ou dans l'autre). */
+  ringMeshes.forEach(function(r){
+    if (r.userData.hit) return;
+    if ((game.prevZ - r.position.z) * (game.pos.z - r.position.z) <= 0 &&
+        game.prevZ !== game.pos.z){
+      var rdx=game.pos.x-r.position.x, rdy=game.pos.y-r.position.y;
+      if (rdx*rdx+rdy*rdy < 90){
+        r.userData.hit=true; game.rings++; game.ringBonus+=15;
+        r.material.color.setHex(0x7be495); r.material.emissive.setHex(0x2a7a44);
+        r.material.opacity=0.45;
+        showBanner('ANNEAU '+game.rings+'/5<small>+15 pts — optionnel, mais ça compte</small>',1.3);
+        beep(990,0.16,'sine',0.14); vibrate(35);
+        if (game.caught && game.mode==='fly')
+          setObjective('Sac en main ! Ouvre haut (<b>E</b>) — anneaux <b>'+game.rings+'/5</b> encore possibles sous voile, puis cible <b>+50 max</b> ou plateforme <b>+60</b>');
+      }
+    }
+  });
 
   /* Collisions : surface reelle de paroi (meme relief que le visuel),
      rien hors canyon (au-dessus du rebord). Voile et bouts d'aile testes. */
@@ -1913,22 +2917,46 @@ function update(dtReal){
     });
   }
   if (hitWall){
-    endRun(false, hitCanopy ? 'La voile a touché la paroi.' : 'Impact contre la paroi du canyon.');
+    endRun(false, hitCanopy ? 'La voile a touché la paroi.' : 'Impact contre la paroi.');
     return;
   }
-  if (game.pos.z < -CANYON_LENGTH-40){ endRun(false,'Tu as dépassé la vallée sans te poser.'); return; }
+  /* Props du décor : centre + extrémités (aile / voile) testés. */
+  var propHit = propCollisionAt(game.pos.x, game.pos.y, game.pos.z, 0.7);
+  if (!propHit){
+    var tipOff = game.mode==='canopy' ? 5.2 : 1.45;
+    var tipY = game.mode==='canopy' ? game.pos.y+4.55 : game.pos.y;
+    propHit = propCollisionAt(game.pos.x+perpX*tipOff, tipY, game.pos.z+perpZ*tipOff, 0.5) ||
+              propCollisionAt(game.pos.x-perpX*tipOff, tipY, game.pos.z-perpZ*tipOff, 0.5);
+  }
+  if (!propHit && envAnim.train){
+    var tp = envAnim.train.position;
+    if (Math.abs(game.pos.x-tp.x)<3.6 && game.pos.y<10.5 &&
+        game.pos.z<tp.z+12 && game.pos.z>tp.z-88) propHit = 'le train';
+  }
+  if (propHit){
+    endRun(false, 'Impact contre '+propHit+'.');
+    return;
+  }
+  if (game.pos.z < -CANYON_LENGTH-40){ endRun(false,'Tu as dépassé la zone sans te poser.'); return; }
   if (game.pos.y <= 1.1){
     game.pos.y = 1.1;
     if (game.mode==='canopy' && game.canopyOpen>0.75 && game.vy > -7.5){
       var dx = game.pos.x - centerAt(LANDING_Z), dz = game.pos.z - LANDING_Z;
       var dTarget = Math.sqrt(dx*dx+dz*dz);
-      game.landingBonus = dTarget<13 ? 20 : dTarget<45 ? 12 : dTarget<110 ? 6 : 3;
+      game.precision = dTarget<=6 ? 50 : dTarget<=13 ? 35 : dTarget<=30 ? 20 :
+                       dTarget<=60 ? 10 : 0;   // aucun plancher
+      var pdx = game.pos.x - platformPos.x, pdz = game.pos.z - platformPos.z;
+      if (Math.abs(pdx) <= 9 && Math.abs(pdz) <= 6){
+        game.platformBonus = 60;               // bouge : paie plus que la cible
+        game.precision = 0;                    // pas de double comptage
+      }
+      game.landingBonus = game.precision + game.platformBonus;
       endRun(true,'');
     } else if (game.mode==='canopy'){
       endRun(false,'Ouverture trop basse : la voile n\'a pas eu le temps de freiner.');
     } else {
       endRun(false, game.caught ? 'Impact au sol sans parachute. Ouvre plus tôt avec E.'
-                                 : 'Impact au sol du canyon.');
+                                 : 'Impact au sol.');
     }
     return;
   }
@@ -1938,10 +2966,12 @@ function update(dtReal){
 /* ---------- HUD + caméra ---------- */
 var camPos = new THREE.Vector3(0,170,60);
 function updateHudAndCamera(dtReal){
+  if (dtReal===0 && game.mode!=='menu') return;   // pause / fin : image gelée
   var speedKmh = Math.round(game.speed*3.6);
   $('speedVal').textContent = speedKmh;
   $('altVal').textContent = Math.max(0,Math.round(game.pos.y));
   $('bonusVal').textContent = Math.round(game.bonus);
+  $('ringsVal').textContent = game.rings;
   $('stateVal').textContent =
     game.mode==='intro' ? (game.introT<1.45 ? 'Dans l\'avion — lampe rouge' :
                            game.introT<2.75 ? 'Lampe verte — GO !' : 'Saut !') :
@@ -1959,7 +2989,7 @@ function updateHudAndCamera(dtReal){
     $('proxLabel').textContent = wallDist<8 ? 'PROXIMITÉ : ÇA ACCÉLÈRE !' : 'PROXIMITÉ PAROI';
   } else {
     $('proxVal').textContent='—'; proxEl.classList.remove('hot');
-    $('proxLabel').textContent='PROXIMITÉ PAROI';
+    $('proxLabel').textContent='PROXIMITÉ';
   }
   if (!game.caught && game.mode==='fly'){
     var d = game.pos.distanceTo(game.bagPos);
@@ -2100,10 +3130,11 @@ function updateHudAndCamera(dtReal){
 }
 
 /* ---------- Vie de la scène : hélices, oiseaux, poussière, eau ---------- */
-function animateAmbient(dt, now){
+function animateAmbient(dt){
+  updateEnvAnim(dt);
   for (var i=0;i<planeProps.length;i++) planeProps[i].rotation.z += dt*46;
-  planeLamps.strobe.material.color.setHex((now%1100)<90 ? 0xffffff : 0x39424c);
-  var t = now*0.001;
+  planeLamps.strobe.material.color.setHex(((envTime*1000)%1100)<90 ? 0xffffff : 0x39424c);
+  var t = envTime;
   for (var b=0;b<birds.length;b++){
     var bird = birds[b], u = bird.userData;
     var a = t*u.sp + u.ph;
@@ -2166,22 +3197,31 @@ function adaptQuality(dt){
 
 /* ---------- Boucle ---------- */
 applyQuality();
+applyLieuVisual(currentLieu);
+refreshLieuUI();
 syncPilotMesh(0);
 var lastT = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
-  var dtReal = Math.min(0.06, (now-lastT)/1000); lastT = now;
+  var dtReal = Math.max(0, Math.min(0.06, (now-lastT)/1000)); lastT = now;
   pollGamepad();
+  var frozen = game.paused || game.mode==='end';
+  if (!frozen) envTime += dtReal;
   update(dtReal);
-  updateHudAndCamera(dtReal);
-  animateAmbient(dtReal, now);
-  adaptQuality(dtReal);
+  updateHudAndCamera(frozen ? 0 : dtReal);
+  animateAmbient(frozen ? 0 : dtReal);
+  if (!frozen) adaptQuality(dtReal);
   renderer.render(scene, camera);
 }
 requestAnimationFrame(loop);
 window.REDLINE_DEBUG = { get game(){ return game; }, startRun:startRun,
   skipIntro:skipIntro, tryParachute:tryParachute, pilot:pilot, plane:plane,
-  camera:camera, scene:scene, VERSION:VERSION };
+  camera:camera, scene:scene, VERSION:VERSION, LIEUX:LIEUX, camPos:camPos,
+  selectLieu:selectLieu, get lieu(){ return currentLieu; },
+  get rings(){ return ringMeshes; }, get platformPos(){ return platformPos; },
+  get envTime(){ return envTime; }, propCollisionAt:propCollisionAt,
+  wallDistanceAt:wallDistanceAt, halfWidthAt:halfWidthAt,
+  recordFor:recordFor, certFor:certFor, endRun:endRun, centerAt:centerAt };
 } /* fin initGame */
 </script>
 <script>
