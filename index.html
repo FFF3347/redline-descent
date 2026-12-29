@@ -12,37 +12,39 @@
   #gl{position:fixed;inset:0;display:block}
   .hidden{display:none!important}
   /* ---------- Badge version (toujours visible) ---------- */
-  #badge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:40;
+  #badge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:55;
     background:rgba(10,14,20,.72);border:1px solid #e5322d;border-left:5px solid #e5322d;
     padding:6px 10px;border-radius:8px;font-weight:800;letter-spacing:.06em;font-size:13px;pointer-events:none}
   #badge small{display:block;font-weight:600;letter-spacing:.14em;font-size:10px;color:#ffb3ae}
   /* ---------- HUD ---------- */
   #hud{position:fixed;inset:0;z-index:20;pointer-events:none}
-  #objective{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);
-    background:rgba(10,14,20,.62);padding:8px 16px;border-radius:999px;font-weight:700;font-size:clamp(13px,2.6vw,18px);
-    text-align:center;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #objective{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);
+    background:rgba(10,14,20,.68);padding:7px 16px;border-radius:18px;font-weight:700;
+    font-size:clamp(12.5px,2.2vw,17px);line-height:1.3;text-align:center;
+    white-space:normal;overflow-wrap:break-word;
+    width:max-content;max-width:min(500px,calc(100vw - 440px))}
   #objective .red{color:#ff5a52}
-  #gauges{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
-    background:rgba(10,14,20,.55);border-radius:12px;padding:10px 14px;min-width:150px}
-  #gauges .big{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  #gauges{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
+    background:rgba(10,14,20,.6);border-radius:12px;padding:8px 12px;min-width:138px}
+  #gauges .big{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
   #gauges .unit{font-size:12px;color:#cfe3f5;font-weight:700;letter-spacing:.08em}
   #gauges .row{margin-top:6px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-  #prox{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:right;
-    background:rgba(10,14,20,.55);border-radius:12px;padding:10px 14px;min-width:150px}
-  #prox .big{font-size:26px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+  #prox{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);text-align:right;
+    background:rgba(10,14,20,.6);border-radius:12px;padding:8px 12px;min-width:138px}
+  #prox .big{font-size:23px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
   #proxLabel{font-size:11px;font-weight:800;letter-spacing:.12em;color:#cfe3f5}
   #prox.hot{outline:2px solid #ffb020}
   #prox.hot #proxLabel{color:#ffb020}
   #bagDist{position:absolute;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);
     font-weight:800;font-size:15px;text-shadow:0 1px 6px #000;font-variant-numeric:tabular-nums}
   #bagArrow{display:inline-block;color:#ff5a52;font-size:20px;transition:transform .08s linear}
-  #banner{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);text-align:center;
-    font-size:clamp(30px,7vw,58px);font-weight:900;letter-spacing:.04em;text-shadow:0 3px 18px rgba(0,0,0,.65);
+  #banner{position:absolute;top:21%;width:min(88vw,620px);pointer-events:none;left:50%;transform:translate(-50%,-50%);text-align:center;
+    font-size:clamp(26px,5.6vw,46px);font-weight:900;letter-spacing:.03em;text-shadow:0 3px 18px rgba(0,0,0,.75),0 0 34px rgba(0,0,0,.45);
     opacity:0;transition:opacity .15s}
   #banner small{display:block;font-size:clamp(14px,3vw,20px);font-weight:700;color:#ffe1de}
   #banner.show{opacity:1}
-  #scorePop{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .2s}
-  #scorePop .n{font-size:clamp(64px,16vw,140px);font-weight:900;line-height:.95;color:#ffd23f;
+  #scorePop{position:absolute;top:17%;pointer-events:none;left:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .2s}
+  #scorePop .n{font-size:clamp(52px,12vw,104px);font-weight:900;line-height:.95;color:#ffd23f;
     text-shadow:0 4px 26px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
   #scorePop .l{font-size:clamp(13px,3vw,19px);font-weight:800;letter-spacing:.16em;text-shadow:0 2px 10px #000}
   #scorePop.show{opacity:1}
@@ -52,20 +54,27 @@
   /* ---------- Tactile deux pouces ---------- */
   #touchUI{position:fixed;inset:0;z-index:25;pointer-events:none}
   #stickZone{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto}
-  #stickBase{position:absolute;left:34px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);
-    width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
+  #stickBase{position:absolute;left:26px;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
+    width:108px;height:108px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
     background:rgba(10,14,20,.35)}
   #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
     background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
-  #touchBtns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);
-    display:flex;flex-direction:column;gap:12px;pointer-events:auto}
-  .tbtn{width:92px;height:64px;border-radius:16px;border:2px solid rgba(255,255,255,.5);
-    background:rgba(10,14,20,.6);color:#fff;font-weight:900;font-size:14px;letter-spacing:.05em;cursor:pointer}
+  #touchBtns{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);
+    display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+  .tbtn{width:98px;height:56px;padding:0 2px;border-radius:16px;border:2px solid rgba(255,255,255,.5);
+    background:rgba(10,14,20,.62);color:#fff;font-weight:900;font-size:12.5px;letter-spacing:.01em;
+    white-space:nowrap;cursor:pointer}
   .tbtn:active,.tbtn.on{background:#e5322d;border-color:#fff}
   .tbtn:disabled{opacity:.38}
-  #touchLabel{position:absolute;left:34px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);
-    font-size:11px;font-weight:800;letter-spacing:.12em;color:#eaf4ff;text-shadow:0 1px 5px #000}
+  #touchLabel{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 226px);
+    width:150px;text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#eaf4ff;text-shadow:0 1px 5px #000}
   @media (hover:hover) and (pointer:fine){ #touchUI{display:none} }
+  #skipBtn{position:fixed;left:50%;transform:translateX(-50%);z-index:42;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+    padding:13px 24px;border-radius:999px;border:2px solid rgba(255,255,255,.65);
+    background:rgba(229,50,45,.88);color:#fff;font-weight:900;font-size:15px;
+    letter-spacing:.04em;white-space:nowrap;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+  #skipBtn:active{transform:translateX(-50%) scale(.97)}
   /* ---------- Écrans ---------- */
   .screen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,rgba(6,12,20,.16),rgba(6,12,20,.55));padding:16px;overflow:auto}
@@ -133,6 +142,18 @@
     #resumeBtn{position:sticky;bottom:0;margin-top:12px;padding:13px;font-size:18px;
       box-shadow:0 -10px 24px rgba(10,16,24,.85)}
     #endScore{font-size:52px}
+    #gauges{padding:6px 10px;min-width:124px}
+    #gauges .big{font-size:24px}
+    #gauges .row{font-size:12px;margin-top:2px}
+    #prox{padding:6px 10px;min-width:124px}
+    #prox .big{font-size:19px}
+    #stickBase{width:92px;height:92px;left:22px;
+      bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+    #touchLabel{bottom:calc(env(safe-area-inset-bottom,0px) + 192px);left:8px}
+    #touchBtns{bottom:calc(env(safe-area-inset-bottom,0px) + 92px);gap:8px}
+    .tbtn{height:50px;width:98px}
+    #banner{top:36%}
+    #scorePop{top:27%}
   }
   /* ---------- Portrait : HUD dégagé des pouces ---------- */
   @media (orientation:portrait){
@@ -143,14 +164,17 @@
     #prox{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto;right:10px;
       padding:7px 11px;min-width:118px}
     #prox .big{font-size:20px}
-    #objective{top:calc(env(safe-area-inset-top,0px) + 158px);font-size:13px;
-      white-space:normal;border-radius:16px;line-height:1.3}
-    #bagDist{top:calc(env(safe-area-inset-top,0px) + 236px)}
-    #stickBase{left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+    #objective{top:calc(env(safe-area-inset-top,0px) + 152px);font-size:13px;
+      max-width:calc(100vw - 24px);border-radius:16px;line-height:1.3}
+    #bagDist{top:calc(env(safe-area-inset-top,0px) + 224px)}
+    #banner{top:38%}
+    #scorePop{top:30%}
+    #stickBase{left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);
       width:104px;height:104px}
-    #touchLabel{left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
-    #touchBtns{right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);gap:10px}
-    .tbtn{width:92px;height:58px;font-size:12.5px;padding:0 2px}
+    #touchLabel{left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 202px);width:140px}
+    #touchBtns{right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);gap:10px}
+    .tbtn{width:98px;height:58px;font-size:12.5px;padding:0 2px}
+    #skipBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   }
   /* ---------- Erreur CDN ---------- */
   #cdnError{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
@@ -163,6 +187,7 @@
 
 <div id="badge">V0.2.0<small>REALISTE DEPART AVION</small></div>
 <button id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
+<button id="skipBtn" class="hidden">⏭&nbsp; PASSER L'INTRO</button>
 
 <div id="hud" class="hidden">
   <div id="objective"></div>
@@ -345,18 +370,26 @@ function wallHeightAt(z){
   if (d > 1280) h = Math.max(14, h - (d - 1280) * 0.55);
   return h;
 }
-function wallSurfaceOffset(z, y){
+function wallJag(z, t, side){
+  // Relief reel de la paroi, partage entre geometrie 3D et collision :
+  // ce que l'on voit est exactement ce que l'on touche.
+  return Math.sin(z*0.11+side*3.1)*1.15 + Math.sin(z*0.031+side)*1.5
+       + Math.sin(z*0.07+t*9+side*2)*1.15 + Math.sin(z*0.23+t*22+side*5)*0.55
+       + Math.sin(z*0.57+t*41+side*9)*0.30;
+}
+function wallSurfaceOffset(z, y, side){
   // Déport réel de la surface de paroi à l'altitude y (la paroi s'évase
-  // vers le haut : out = demi-largeur + t²·46, comme la géométrie 3D).
+  // vers le haut : out = demi-largeur + t²·46 + relief, comme la géométrie 3D).
   var h = wallHeightAt(z), t = clamp(y/h, 0, 1);
-  return halfWidthAt(z) + t*t*46;
+  return halfWidthAt(z) + t*t*46 + wallJag(z, t, side||1)*(0.35+t*0.65);
 }
 function wallDistanceAt(x, y, z){
   // Distance perpendiculaire approchée à la surface de paroi.
   // Au-dessus du rebord (hors canyon) : Infinity, aucune proximité.
   var h = wallHeightAt(z);
   if (y > h) return Infinity;
-  var horiz = wallSurfaceOffset(z, y) - Math.abs(x - centerAt(z));
+  var side = (x - centerAt(z)) >= 0 ? 1 : -1;
+  var horiz = wallSurfaceOffset(z, y, side) - Math.abs(x - centerAt(z));
   var slope = 2 * clamp(y/h,0,1) * 46 / h;          // dx/dy de la paroi
   return horiz / Math.sqrt(1 + slope*slope);
 }
@@ -437,7 +470,7 @@ scene.add(new THREE.HemisphereLight(0xbfdcff, 0x9a6a42, 0.85));
 var sunDir = new THREE.Vector3(0.55, 0.78, 0.35).normalize();
 var sun = new THREE.DirectionalLight(0xfff0d4, 2.35);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.left = -90; sun.shadow.camera.right = 90;
 sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
 sun.shadow.camera.near = 10; sun.shadow.camera.far = 700;
@@ -467,6 +500,59 @@ var sky = new THREE.Mesh(
   }));
 sky.frustumCulled = false; scene.add(sky);
 
+/* --- Textures procedurales canvas : tole avion, tissu, bois, metal --- */
+function makeDetailTexture(draw, size){
+  var S=size||256, c=document.createElement('canvas'); c.width=c.height=S;
+  draw(c.getContext('2d'), S);
+  var t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4;
+  t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+var hullTex = makeDetailTexture(function(x,S){
+  x.fillStyle='#e9edf1'; x.fillRect(0,0,S,S);
+  var seed=41; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  for (var i=0;i<9000;i++){ var g=205+Math.floor(rnd()*45);
+    x.fillStyle='rgba('+g+','+(g+3)+','+(g+8)+',0.35)';
+    x.fillRect(rnd()*S, rnd()*S, 2, 2); }
+  x.strokeStyle='rgba(90,102,114,0.55)'; x.lineWidth=1.4;      // panneaux
+  for (var px=0;px<=S;px+=64){ x.beginPath(); x.moveTo(px,0); x.lineTo(px,S); x.stroke(); }
+  for (var py=0;py<=S;py+=86){ x.beginPath(); x.moveTo(0,py); x.lineTo(S,py); x.stroke(); }
+  x.fillStyle='rgba(70,80,92,0.8)';                            // rivets
+  for (var rx=4;rx<S;rx+=64) for (var ry=6;ry<S;ry+=14){ x.beginPath(); x.arc(rx,ry,1.5,0,7); x.fill(); }
+  for (var st=0;st<26;st++){                                   // traces / salissures
+    var gx=rnd()*S; var gr=x.createLinearGradient(gx,0,gx+30,S);
+    gr.addColorStop(0,'rgba(80,84,88,0)'); gr.addColorStop(1,'rgba(80,84,88,0.13)');
+    x.fillStyle=gr; x.fillRect(gx,0,16+rnd()*26,S); }
+});
+var fabricTex = makeDetailTexture(function(x,S){
+  x.fillStyle='#ffffff'; x.fillRect(0,0,S,S);
+  for (var i=0;i<S;i+=3){ x.fillStyle=(i%6)?'rgba(0,0,0,0.10)':'rgba(255,255,255,0.12)';
+    x.fillRect(i,0,1,S); x.fillRect(0,i,S,1); }                // trame textile
+});
+fabricTex.repeat.set(6,6);
+var woodTex = makeDetailTexture(function(x,S){
+  x.fillStyle='#9a7a4e'; x.fillRect(0,0,S,S);
+  var seed=97; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  for (var i=0;i<70;i++){ x.strokeStyle='rgba(80,55,28,'+(0.16+rnd()*0.3)+')';
+    x.lineWidth=0.8+rnd()*2.2; x.beginPath();
+    var y=rnd()*S; x.moveTo(0,y);
+    for (var px=0;px<=S;px+=32) x.lineTo(px, y+Math.sin(px*0.05+i)*3+(rnd()-0.5)*3);
+    x.stroke(); }
+  x.strokeStyle='rgba(60,40,20,0.65)'; x.lineWidth=3;
+  x.strokeRect(3,3,S-6,S-6); x.beginPath(); x.moveTo(0,0); x.lineTo(S,S);
+  x.moveTo(S,0); x.lineTo(0,S); x.stroke();                    // renforts caisse
+});
+var metalFloorTex = makeDetailTexture(function(x,S){
+  x.fillStyle='#565e68'; x.fillRect(0,0,S,S);
+  for (var i=0;i<S;i+=32) for (var j=0;j<S;j+=32){
+    x.fillStyle='rgba(255,255,255,0.16)'; x.fillRect(i+5,j+13,22,5);   // picots antiderapants
+    x.fillStyle='rgba(0,0,0,0.28)'; x.fillRect(i+5,j+18,22,3); }
+  x.strokeStyle='rgba(20,24,30,0.6)'; x.lineWidth=2;
+  for (var k=0;k<=S;k+=64){ x.beginPath(); x.moveTo(k,0); x.lineTo(k,S); x.stroke();
+    x.beginPath(); x.moveTo(0,k); x.lineTo(S,k); x.stroke(); }
+});
+metalFloorTex.repeat.set(3,10);
+
 /* --- Textures procédurales (canvas) : roche stratifiée + bump --- */
 function makeRockTextures(){
   var S=512, c=document.createElement('canvas'); c.width=c.height=S;
@@ -492,9 +578,9 @@ function makeRockTextures(){
     var seg=3+Math.floor(rnd()*5);
     for (var s2=0;s2<seg;s2++){ fx+=(rnd()-0.5)*14; fy+=14+rnd()*36; x.lineTo(fx,fy); }
     x.stroke(); }
-  for (var k=0;k<90;k++){                                           // taches d'oxydation
+  for (var k=0;k<38;k++){                                           // taches d'oxydation discretes
     var gr=x.createRadialGradient(rnd()*S,rnd()*S,2,rnd()*S,rnd()*S,20+rnd()*60);
-    gr.addColorStop(0,'rgba(120,60,30,0.16)'); gr.addColorStop(1,'rgba(120,60,30,0)');
+    gr.addColorStop(0,'rgba(120,60,30,0.07)'); gr.addColorStop(1,'rgba(120,60,30,0)');
     x.fillStyle=gr; x.fillRect(0,0,S,S); }
   var bc=document.createElement('canvas'); bc.width=bc.height=S;
   var bx=bc.getContext('2d'); bx.fillStyle='#808080'; bx.fillRect(0,0,S,S);
@@ -512,17 +598,25 @@ var rockTex = makeRockTextures();
 function rockMaterial(repX, repY){
   var m = rockTex.map.clone(); m.needsUpdate=true; m.repeat.set(repX,repY);
   var b = rockTex.bump.clone(); b.needsUpdate=true; b.repeat.set(repX,repY);
-  return new THREE.MeshStandardMaterial({ map:m, bumpMap:b, bumpScale:1.7,
-    vertexColors:true, roughness:0.96, metalness:0.0, side:THREE.DoubleSide });
+  return new THREE.MeshStandardMaterial({ map:m, bumpMap:b, bumpScale:2.6,
+    vertexColors:true, roughness:0.98, metalness:0.0, side:THREE.DoubleSide });
 }
 
 function applyQuality(){
   var dpr = window.devicePixelRatio || 1;
-  var ratio = settings.quality==='low' ? 1 : settings.quality==='high' ? Math.min(dpr,2.5) : Math.min(dpr,1.8);
+  // Econome par defaut en mobilite : DPR plafonne a 1,5 (1 en mode econome),
+  // ombres 1024 (2048 seulement en qualite haute explicite).
+  var ratio = settings.quality==='low' ? 1 : settings.quality==='high' ? Math.min(dpr,2) : Math.min(dpr,1.5);
   renderer.setPixelRatio(ratio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  var shadowSize = settings.quality==='high' ? 2048 : settings.quality==='low' ? 512 : 1024;
+  if (sun.shadow.mapSize.x !== shadowSize){
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+  renderer.shadowMap.enabled = settings.quality!=='low';
 }
 window.addEventListener('resize', applyQuality);
 
@@ -559,12 +653,10 @@ function strata(y, seed){
 function wallPoints(side){
   return function(z){
     var c = centerAt(z), hw = halfWidthAt(z), h = wallHeightAt(z);
-    var jag = Math.sin(z*0.11+side*3.1)*2.4 + Math.sin(z*0.031+side)*3.4;
     var pts=[], levels=[0,0.07,0.14,0.21,0.28,0.36,0.44,0.52,0.60,0.68,0.76,0.83,0.90,0.95,1.0];
     for (var i=0;i<levels.length;i++){
       var t=levels[i], y=t*h;
-      var out = hw + t*t*46 + jag*(0.3+t) + Math.sin(z*0.07+t*9+side*2)*3.6
-              + Math.sin(z*0.23+t*22+side*5)*1.5 + Math.sin(z*0.57+t*41+side*9)*0.8 + ((i%2)?2.2:-1.2);
+      var out = hw + t*t*46 + wallJag(z, t, side)*(0.35+t*0.65);
       var col = strata(y, Math.floor(-z/14)+i*3+side);
       if (t>0.9) col=[col[0]*0.75+0.10, col[1]*0.8+0.14, col[2]*0.7+0.05]; // transition végétale
       if (t===1) col=[0.30,0.44,0.24];                 // herbe sur le rebord
@@ -575,8 +667,8 @@ function wallPoints(side){
     return pts;
   };
 }
-scene.add(buildRibbon(14, wallPoints(-1)));
-scene.add(buildRibbon(14, wallPoints( 1)));
+scene.add(buildRibbon(9, wallPoints(-1)));
+scene.add(buildRibbon(9, wallPoints( 1)));
 scene.add(buildRibbon(14, function(z){                 // sol du canyon : sable + gravier
   var c=centerAt(z), hw=halfWidthAt(z)+8;
   var n = 0.90 + Math.sin(z*0.21)*0.06 + Math.sin(z*0.043+2)*0.08;
@@ -585,8 +677,8 @@ scene.add(buildRibbon(14, function(z){                 // sol du canyon : sable 
 }));
 /* Rivière : surface réfléchissante, micro-vagues animées via bump défilant */
 var riverBump = rockTex.bump.clone(); riverBump.needsUpdate = true;
-var riverMat = new THREE.MeshStandardMaterial({ color:0x2e7d9c, roughness:0.16,
-  metalness:0.55, bumpMap:riverBump, bumpScale:0.55, transparent:true, opacity:0.96, side:THREE.DoubleSide });
+var riverMat = new THREE.MeshStandardMaterial({ color:0x2b7ea6, roughness:0.07,
+  metalness:0.05, bumpMap:riverBump, bumpScale:0.7, transparent:true, opacity:0.97, side:THREE.DoubleSide });
 var river = buildRibbon(14, function(z){
   var c=centerAt(z)+Math.sin(z*0.01)*6;
   return [[c-9,0.38,1,1,1],[c,0.44,1,1,1],[c+9,0.38,1,1,1]];
@@ -748,14 +840,15 @@ var pilot = new THREE.Group();
 var pilotRig = {};
 (function buildPilot(){
   function std(color, rough, metal){ return new THREE.MeshStandardMaterial(
-    { color:color, roughness:(rough==null?0.72:rough), metalness:(metal||0) }); }
-  var suit   = std(0x1d3049, 0.78);            // combinaison bleu nuit
-  var suit2  = std(0x273f5c, 0.8);
-  var accent = std(0xc1271f, 0.62);            // panneaux rouges
-  var membrane = new THREE.MeshStandardMaterial({ color:0x24506e, roughness:0.58,
-    metalness:0.05, side:THREE.DoubleSide });
-  var membraneRed = new THREE.MeshStandardMaterial({ color:0xa51f1a, roughness:0.6,
-    side:THREE.DoubleSide });
+    { color:color, roughness:(rough==null?0.72:rough), metalness:(metal||0),
+      bumpMap:fabricTex, bumpScale:0.35 }); }
+  var suit   = std(0x1d3049, 0.82);            // combinaison bleu nuit
+  var suit2  = std(0x273f5c, 0.84);
+  var accent = std(0xc1271f, 0.66);            // panneaux rouges
+  var membrane = new THREE.MeshStandardMaterial({ color:0x24506e, roughness:0.52,
+    metalness:0.04, bumpMap:fabricTex, bumpScale:0.5, side:THREE.DoubleSide });
+  var membraneRed = new THREE.MeshStandardMaterial({ color:0xa51f1a, roughness:0.55,
+    bumpMap:fabricTex, bumpScale:0.5, side:THREE.DoubleSide });
   var skin   = std(0xc98e6b, 0.65);
   var dark   = std(0x14181d, 0.55);
   var strap  = std(0x23272c, 0.9);
@@ -921,7 +1014,7 @@ var pilotRig = {};
   pilotRig.legWing = legWing;
   var legStripe = mesh(new THREE.BoxGeometry(0.09,0.02,0.85), accent, 0,-0.035,0.82, pilot);
 })();
-pilot.scale.set(1.42,1.42,1.42);   // lisible en poursuite, proportions humaines
+pilot.scale.set(0.72,0.72,0.72);   // echelle reelle debout (~1,80 m) ; agrandi en vol, voir syncPilotMesh
 scene.add(pilot);
 
 /* ---------- Parachute ---------- */
@@ -932,14 +1025,15 @@ var canopy = new THREE.Group();
   for (var ci2=0; ci2<7; ci2++){
     var cell = new THREE.Mesh(
       new THREE.SphereGeometry(4.6, 6, 10, ci2*(Math.PI*2/7), Math.PI*2/7+0.012, 0, Math.PI*0.48),
-      new THREE.MeshStandardMaterial({ color:cellCols[ci2], roughness:0.62,
-        side:THREE.DoubleSide }));
+      new THREE.MeshStandardMaterial({ color:cellCols[ci2], roughness:0.58,
+        bumpMap:fabricTex, bumpScale:0.4, side:THREE.DoubleSide }));
     cell.scale.set(1.28, 0.60, 0.82); cell.castShadow = true; canopy.add(cell);
   }
   var lineMat = new THREE.LineBasicMaterial({ color:0x22303c });
-  [[-4.6,0],[4.6,0],[-2.6,-2.6],[2.6,-2.6],[-2.6,2.6],[2.6,2.6]].forEach(function(p){
+  [[-5.4,0],[5.4,0],[-3.4,-2.4],[3.4,-2.4],[-3.4,2.4],[3.4,2.4],[-1.4,-3.1],[1.4,-3.1]].forEach(function(p){
     var g = new THREE.BufferGeometry().setFromPoints(
-      [new THREE.Vector3(p[0],0.4,p[1]), new THREE.Vector3(0,-4.6,0)]);
+      [new THREE.Vector3(p[0],0.35,p[1]),
+       new THREE.Vector3(p[0]<0?-0.42:0.42,-4.55,0)]);   // elevateurs aux epaules
     canopy.add(new THREE.Line(g, lineMat));
   });
   canopy.visible = false; scene.add(canopy);
@@ -949,7 +1043,7 @@ var canopy = new THREE.Group();
 var bag = new THREE.Group();
 var bagLight, bagGlow, ribbon, ribbonPts = [];
 (function buildBag(){
-  var fabric = new THREE.MeshStandardMaterial({ color:0xc81f18, roughness:0.82 });
+  var fabric = new THREE.MeshStandardMaterial({ color:0xc81f18, roughness:0.86, bumpMap:fabricTex, bumpScale:0.6 });
   var fabricDark = new THREE.MeshStandardMaterial({ color:0x8f120e, roughness:0.88 });
   var sack = new THREE.Mesh(new THREE.SphereGeometry(0.85, 20, 16), fabric);
   sack.scale.set(1, 1.18, 1); sack.castShadow = true; bag.add(sack);
@@ -989,7 +1083,10 @@ var planeProps = [], planeLamps = {};
 (function buildPlane(){
   function std(color, rough, metal){ return new THREE.MeshStandardMaterial(
     { color:color, roughness:(rough==null?0.5:rough), metalness:(metal||0.12) }); }
-  var hull = std(0xe8ecf0, 0.38, 0.22), hullLow = std(0xb9c2cc, 0.46, 0.2);
+  var hull = new THREE.MeshStandardMaterial({ map:hullTex, color:0xf2f4f6,
+    roughness:0.42, metalness:0.28 });
+  var hullLow = new THREE.MeshStandardMaterial({ map:hullTex, color:0xb9c2cc,
+    roughness:0.5, metalness:0.26 });
   hull.side = THREE.DoubleSide; hullLow.side = THREE.DoubleSide;
   var red = std(0xc1271f, 0.42, 0.15), darkM = std(0x22282f, 0.6, 0.2);
   var glass = new THREE.MeshStandardMaterial({ color:0x14324e, roughness:0.08, metalness:0.9 });
@@ -1002,8 +1099,13 @@ var planeProps = [], planeLamps = {};
   fus.rotation.x = Math.PI/2;
   var nose = mesh(new THREE.SphereGeometry(2.55, 26, 18), hull, 0, -0.12, -10.9);
   nose.scale.set(1, 0.96, 1.35);
-  var tailCone = mesh(new THREE.CylinderGeometry(2.55, 1.95, 4.4, 26, 1, true), hull, 0, 0.72, 10.1);
-  tailCone.rotation.x = Math.PI/2 - 0.20;
+  /* Arriere releve facon cargo : panneau superieur seulement, ouverture libre */
+  var upsweep = mesh(new THREE.BoxGeometry(3.6, 0.18, 5.2), hull, 0, 2.62, 10.2);
+  upsweep.rotation.x = 0.30;
+  [-1,1].forEach(function(s){
+    var cheek = mesh(new THREE.BoxGeometry(0.16, 2.6, 4.6), hull, s*2.30, 1.15, 10.0);
+    cheek.rotation.x = 0.16;
+  });
   var belly = mesh(new THREE.CylinderGeometry(2.58, 2.58, 17.5, 26, 1, true, -1.15, 2.3),
     hullLow, 0, 0, -1.8);
   belly.rotation.x = Math.PI/2; belly.rotation.y = 0;
@@ -1071,7 +1173,9 @@ var planeProps = [], planeLamps = {};
     mesh(new THREE.BoxGeometry(0.24,0.9,1.6), red, s*5.15, 6.45, 12.1);
   });
   /* Intérieur soute : plancher, sièges, caisses, filet, lampes */
-  var floor = mesh(new THREE.BoxGeometry(3.55,0.16,15.5), std(0x4a5058,0.85,0.3), 0,-1.78,1.6);
+  var floor = mesh(new THREE.BoxGeometry(3.55,0.16,15.5),
+    new THREE.MeshStandardMaterial({ map:metalFloorTex, color:0xcfd6de,
+      roughness:0.62, metalness:0.55 }), 0,-1.78,1.6);
   for (var ri=0; ri<7; ri++){
     mesh(new THREE.BoxGeometry(3.4,0.05,0.16), darkM, 0,-1.68,-4.6+ri*2.1); // rails sol
   }
@@ -1082,18 +1186,28 @@ var planeProps = [], planeLamps = {};
       var back = mesh(new THREE.BoxGeometry(0.10,0.85,0.55), std(0x4c5c3e,0.9),
         s*1.88,-0.72,-3.4+si*1.5);
     }
-    var crate = mesh(new THREE.BoxGeometry(1.15,1.0,1.15), std(0x8a6f45,0.9), s*1.28,-1.18,2.4);
-    mesh(new THREE.BoxGeometry(1.2,0.12,1.2), std(0x6e5736,0.9), s*1.28,-0.64,2.4);
-    mesh(new THREE.BoxGeometry(0.9,0.75,0.9), std(0x707a68,0.9), s*1.34,-1.3,0.9);
+    var crateMat = new THREE.MeshStandardMaterial({ map:woodTex, color:0xcbb28a, roughness:0.9 });
+    var crate = mesh(new THREE.BoxGeometry(0.95,0.9,0.95), crateMat, s*1.72,-1.24,-2.6);
+    mesh(new THREE.BoxGeometry(0.8,0.7,0.8), crateMat, s*1.78,-1.34,-1.45);
+    mesh(new THREE.BoxGeometry(0.85,0.68,0.85), std(0x707a68,0.9), s*1.80,-1.36,6.9);
   });
   var net = mesh(new THREE.BoxGeometry(3.9,2.6,0.06),
-    new THREE.MeshStandardMaterial({ color:0x39424c, roughness:0.95, transparent:true, opacity:0.55 }),
-    0,-0.45,-5.4);
+    new THREE.MeshStandardMaterial({ color:0x4a5560, roughness:0.95, transparent:true, opacity:0.32 }),
+    0,-0.45,-6.2);
   /* Lampes de soute : rouge (attente) puis verte (go) */
-  planeLamps.red = mesh(new THREE.SphereGeometry(0.17,12,10),
-    new THREE.MeshBasicMaterial({ color:0xff2a20 }), -1.7, 1.55, 8.6);
-  planeLamps.green = mesh(new THREE.SphereGeometry(0.17,12,10),
-    new THREE.MeshBasicMaterial({ color:0x1d4d2a }), 1.7, 1.55, 8.6);
+  mesh(new THREE.BoxGeometry(1.9,0.62,0.14), darkM, 0, 2.02, 8.78);   // panneau lampes
+  planeLamps.red = mesh(new THREE.SphereGeometry(0.24,14,11),
+    new THREE.MeshBasicMaterial({ color:0xff2a20 }), -0.52, 2.02, 8.92);
+  planeLamps.green = mesh(new THREE.SphereGeometry(0.24,14,11),
+    new THREE.MeshBasicMaterial({ color:0x1d4d2a }), 0.52, 2.02, 8.92);
+  planeLamps.redSide = mesh(new THREE.SphereGeometry(0.16,12,10),
+    new THREE.MeshBasicMaterial({ color:0xff2a20 }), -2.02, 1.35, 8.6);
+  planeLamps.greenSide = mesh(new THREE.SphereGeometry(0.16,12,10),
+    new THREE.MeshBasicMaterial({ color:0x1d4d2a }), 2.02, 1.35, 8.6);
+  var lampGlowMat = new THREE.MeshBasicMaterial({ color:0xff4038, transparent:true,
+    opacity:0.26, depthWrite:false });
+  planeLamps.glow = mesh(new THREE.SphereGeometry(0.34,12,10), lampGlowMat, -0.52, 2.02, 8.92);
+  planeLamps.glow.castShadow = false;
   var cabinLight = new THREE.PointLight(0xffe2b8, 7, 16, 1.6);
   cabinLight.position.set(0, 1.4, 4.5); plane.add(cabinLight);
   planeLamps.cabin = cabinLight;
@@ -1102,6 +1216,10 @@ var planeProps = [], planeLamps = {};
   var ramp = mesh(new THREE.BoxGeometry(3.9,0.14,4.6), std(0x59626c,0.7,0.35), 0,0,2.3, rampPivot);
   for (var gi=0; gi<5; gi++)
     mesh(new THREE.BoxGeometry(3.7,0.05,0.20), darkM, 0,0.10,0.7+gi*0.95, rampPivot);
+  [-1,1].forEach(function(s){
+    mesh(new THREE.BoxGeometry(0.22,0.06,4.6), std(0xffc21f,0.55), s*1.80,0.10,2.3, rampPivot);
+  });
+  mesh(new THREE.BoxGeometry(3.9,0.07,0.30), std(0xffc21f,0.55), 0,0.10,4.45, rampPivot);
   rampPivot.rotation.x = 0.30;                       // rampe inclinée vers le vide
   planeLamps.rampPivot = rampPivot;
   [-1,1].forEach(function(s){
@@ -1145,6 +1263,14 @@ var $ = function(id){ return document.getElementById(id); };
 var objectiveEl=$('objective'), bannerEl=$('banner');
 
 function setObjective(html){ objectiveEl.innerHTML = html; }
+function setLamps(green){
+  planeLamps.red.material.color.setHex(green?0x4d1a16:0xff2a20);
+  planeLamps.redSide.material.color.setHex(green?0x4d1a16:0xff2a20);
+  planeLamps.green.material.color.setHex(green?0x2aff66:0x1d4d2a);
+  planeLamps.greenSide.material.color.setHex(green?0x2aff66:0x1d4d2a);
+  planeLamps.glow.material.color.setHex(green?0x2aff66:0xff4038);
+  planeLamps.glow.position.x = green?0.52:-0.52;
+}
 var bannerTimer = 0;
 function showBanner(html, secs){
   bannerEl.innerHTML = html; bannerEl.classList.add('show');
@@ -1167,14 +1293,15 @@ function resetRun(withIntro){
     game.pos.copy(game.planePos);
     game.bagPos.copy(game.planePos);
     ribbon.visible = false;
-    planeLamps.red.material.color.setHex(0xff2a20);
-    planeLamps.green.material.color.setHex(0x1d4d2a);
+    setLamps(false);
+    $('skipBtn').classList.remove('hidden');
     camPos.copy(game.planePos); camPos.y += 1.05; camPos.z -= 3.2;   // snap caméra soute
-    setObjective('Départ avion — le <span class="red">sac rouge</span> part le premier… <b>Espace</b> pour passer');
+    setObjective('Départ avion — le <span class="red">sac rouge</span> part le premier…');
     showBanner('PRÊT ?<small>Lampe rouge… le sac glisse vers la rampe</small>', 1.6);
   } else {
     /* Retry immédiat : directement en poursuite, sac devant. */
     game.mode = 'fly';
+    $('skipBtn').classList.add('hidden');
     game.pos.set(centerAt(24), 140, 24);
     game.speed = 44; game.pitch = -0.12;
     game.yaw = Math.atan2(centerAt(-140)-centerAt(24), 164);
@@ -1183,7 +1310,7 @@ function resetRun(withIntro){
     game.planePos.set(centerAt(120)+26, 178, 120);   // l'avion s'éloigne derrière
     game.planeYaw = 0.12;
     ribbonPts.forEach(function(p){ p.copy(game.bagPos); });
-    camPos.set(game.pos.x - Math.sin(game.yaw)*11.5, game.pos.y+3.7, game.pos.z + Math.cos(game.yaw)*11.5);
+    camPos.set(game.pos.x - Math.sin(game.yaw)*6.9, game.pos.y+2.3, game.pos.z + Math.cos(game.yaw)*6.9);
     setObjective('Rattrape le <span class="red">sac rouge</span> — maintiens <b>B</b> / ATTEINDRE pour tendre le bras');
     showBanner('DESCENTE !<small>Frôle les parois pour accélérer</small>', 1.4);
   }
@@ -1201,11 +1328,44 @@ function startRun(withIntro){
   $('pauseBtn').classList.remove('hidden');
   resetRun(!!withIntro);
 }
+function enterFlyFromIntro(){
+  // Continuite : on garde positions pilote/sac/avion, aucun flash, aucun teleport.
+  game.mode = 'fly';
+  $('skipBtn').classList.add('hidden');
+  game.yaw = game.planeYaw;
+  game.speed = Math.max(42, game.speed);
+  game.pitch = -0.26; game.bank = 0;
+  if (!game.introBagOut){
+    game.introBagOut = true; setLamps(true);
+    var fwd = new THREE.Vector3(Math.sin(game.planeYaw),0,-Math.cos(game.planeYaw));
+    game.bagPos.copy(game.pos).addScaledVector(fwd, 58);
+    game.bagPos.y = game.pos.y - 16;
+    game.bagVel.set(0,-2.5,-19);
+    ribbon.visible = true;
+    ribbonPts.forEach(function(pt){ pt.copy(game.bagPos); });
+  }
+  setObjective('Rattrape le <span class="red">sac rouge</span> — maintiens <b>B</b> / ATTEINDRE pour tendre le bras');
+  showBanner('RATTRAPE LE SAC !<small>Devant, plus bas — pique, tends le bras (B)</small>', 1.8);
+}
 function skipIntro(){
-  if (game.mode!=='intro') return;
-  var keepBonus = game.bonus;
-  resetRun(false);
-  game.bonus = keepBonus;
+  if (game.mode!=='intro' || game.paused) return;
+  if (game.introT < 2.75){
+    // Saut direct depuis la rampe : pilote et sac places en coherence avec l'avion.
+    var fwd = new THREE.Vector3(Math.sin(game.planeYaw),0,-Math.cos(game.planeYaw));
+    var pr = new THREE.Vector3(Math.cos(game.planeYaw),0,Math.sin(game.planeYaw));
+    game.pos.copy(game.planePos).addScaledVector(pr,0.75).addScaledVector(fwd,-13.5);
+    game.pos.y = game.planePos.y - 2.4;
+    game.introT = 3.1; game.introJumped = true;
+    game.jumpVel = fwd.clone().multiplyScalar(40); game.jumpVel.y = -6;
+    game.bagPos.copy(game.pos).addScaledVector(fwd, 58);
+    game.bagPos.y = game.pos.y - 16;
+    game.bagVel.set(0,-2.5,-19);
+    game.introBagOut = true; setLamps(true);
+    ribbon.visible = true;
+    ribbonPts.forEach(function(pt){ pt.copy(game.bagPos); });
+    camPos.set(game.pos.x - fwd.x*6.9, game.pos.y+2.3, game.pos.z - fwd.z*6.9);
+  }
+  enterFlyFromIntro();
 }
 
 /* ---------- Entrées : clavier ---------- */
@@ -1242,6 +1402,7 @@ function tryParachute(){
     return;
   }
   game.mode = 'canopy';
+  bannerEl.classList.remove('show'); bannerTimer = 0;
   game.canopyOpen = 0;
   game.openedAt = Math.max(0, game.pos.y);
   game.openScore = Math.round(game.openedAt);
@@ -1374,9 +1535,21 @@ $('quitBtn').addEventListener('click', function(){
   game = freshGame(); game.mode='menu';
   $('pause').classList.add('hidden'); $('hud').classList.add('hidden');
   $('touchUI').classList.add('hidden'); $('pauseBtn').classList.add('hidden');
+  $('skipBtn').classList.add('hidden');
   $('startScreen').classList.remove('hidden');
 });
 $('launchBtn').addEventListener('click', function(){ startRun(true); });
+$('skipBtn').addEventListener('click', function(){ skipIntro(); });
+/* Auto-pause : onglet masque, fenetre perdue, page fermee en arriere-plan. */
+function autoPause(){
+  if (!game.paused && (game.mode==='fly'||game.mode==='canopy'||game.mode==='intro'))
+    togglePause(true);
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) autoPause();
+});
+window.addEventListener('blur', autoPause);
+window.addEventListener('pagehide', autoPause);
 $('retryBtn').addEventListener('click', function(){ startRun(false); });
 
 function drawMap(){
@@ -1501,10 +1674,10 @@ function posePilot(dt){
       sweep = lerp(sweep, -1.05, p.catchAmt);
       elbow = lerp(elbow, 0.55, p.catchAmt);
     }
-    if (can>0){                                           // mains aux commandes
-      dihedral = lerp(dihedral, 2.05, can);
-      sweep = lerp(sweep, 0.15, can);
-      elbow = lerp(elbow, 0.85, can);
+    if (can>0){                                           // mains aux elevateurs, ailes repliees
+      dihedral = lerp(dihedral, 1.92, can);
+      sweep = lerp(sweep, 0.28, can);
+      elbow = lerp(elbow, 1.05, can);
     }
     if (stand>0){                                         // debout dans l'avion
       var swing = Math.sin(p.runPhase) * (side<0?1:-1) * 0.55;
@@ -1525,13 +1698,15 @@ function posePilot(dt){
     hip.rotation.set(hipPitch, 0, side*p.legSpread*(1-stand));
     knee.rotation.set(-legBend, 0, 0);
     var wing = side<0 ? R.wingL : R.wingR;
-    var spread = p.wingSpread * (1-can*0.86) * (1-stand*0.72);
+    var spread = p.wingSpread * (1-can*0.95) * (1-stand*0.78);
     if (side>0) spread *= (1-p.reachAmt*0.35);
-    wing.scale.set(Math.max(0.18,spread), 1, 1);
-    wing.rotation.z = side*(p.dihedral - game.bank*side*0.30)*(1-stand)*(1-can);
-    wing.rotation.x = can*0.85;
+    wing.scale.set(Math.max(0.05,spread), 1, 1-can*0.25);
+    wing.rotation.z = side*(p.dihedral - game.bank*side*0.30)*(1-stand)*(1-can)
+                    + side*can*1.18;                      // membrane rabattue contre le flanc
+    wing.rotation.x = can*0.55;
   });
-  R.legWing.scale.set((1-can*0.55)*(1-stand*0.8), 1, 1);
+  R.legWing.scale.set(Math.max(0.12,(1-can*0.82)*(1-stand*0.85)), 1, 1-can*0.3);
+  R.legWing.rotation.x = can*0.7;
   R.head.rotation.set(
     lerp(p.headX, -0.06, stand) + can*0.35,
     p.headY*(1-stand),
@@ -1541,6 +1716,10 @@ function posePilot(dt){
 
 function syncPilotMesh(dt){
   pilot.position.copy(game.pos);
+  var targetScale = lerp(1.18, 0.72, poseCur.standAmt);   // reel debout, lisible en vol
+  var curScale = pilot.scale.x;
+  var newScale = dt>0 ? lerp(curScale, targetScale, clamp(dt*5,0,1)) : targetScale;
+  pilot.scale.set(newScale, newScale, newScale);
   var rollAngle = 0;
   if (game.rollT>0) rollAngle = (1 - game.rollT/0.72) * Math.PI*2 * game.rollDir;
   pilot.rotation.set(0,0,0);
@@ -1554,15 +1733,18 @@ function syncPilotMesh(dt){
     pilot.rotateZ(game.mode==='canopy' ? -game.bank*0.5 : -game.bank + rollAngle);
   }
   posePilot(dt);
-  if (game.caught && game.catchPose>0){
+  if (game.caught){
+    // Sac toujours visible : en mains a la prise, puis sanglé devant le torse.
     bag.visible = true;
-    bag.position.set(game.pos.x + Math.sin(game.yaw)*1.15,
-                     game.pos.y - 0.55,
-                     game.pos.z - Math.cos(game.yaw)*1.15);
-    bag.rotation.y += dt*2;
-    bag.scale.setScalar(0.72);
-  } else if (game.caught){ bag.visible = false; bag.scale.setScalar(1); }
-  canopy.position.set(game.pos.x, game.pos.y+4.8, game.pos.z);
+    var sway = game.mode==='canopy' ? Math.sin(performance.now()*0.0022)*0.22 : 0;
+    var fwdDist = game.mode==='canopy' ? 0.95 : 1.35;
+    bag.position.set(game.pos.x + Math.sin(game.yaw)*fwdDist + Math.cos(game.yaw)*sway,
+                     game.pos.y - (game.mode==='canopy' ? 1.15 : 0.62),
+                     game.pos.z - Math.cos(game.yaw)*fwdDist + Math.sin(game.yaw)*sway);
+    bag.rotation.set(game.mode==='canopy'?0.25:0.5, -game.yaw, sway*0.8);
+    bag.scale.setScalar(0.55);
+  }
+  canopy.position.set(game.pos.x, game.pos.y+4.55, game.pos.z);
   canopy.rotation.set(0,-game.yaw,0);
   canopy.rotateZ(-game.bank*0.45);
   var cs = 0.25 + 0.75*game.canopyOpen;
@@ -1585,11 +1767,15 @@ function updateIntro(dt){
     v.applyEuler(new THREE.Euler(0,-game.planeYaw,0));
     return v.add(game.planePos);
   }
-  /* Sac : soute -> rampe -> chute libre */
+  /* Sac : soute -> rampe -> chute libre. Centre = surface + rayon (echelle 0,62). */
+  bag.scale.setScalar(0.62);
   if (t < 1.45){
     var slide = clamp((t-0.45)/1.0, 0, 1);
     var eased = slide*slide*(3-2*slide);
-    game.bagPos.copy(localToWorld(-0.75, -0.85 - eased*0.75, 3.2 + eased*9.6));
+    var bagZ = 2.6 + eased*10.4;
+    var bagSurfaceY = bagZ <= 8.9 ? -1.70
+      : -1.72 - Math.tan(0.30)*(bagZ-8.9) + 0.07;        // pente reelle de la rampe
+    game.bagPos.copy(localToWorld(-0.85, bagSurfaceY + 0.53, bagZ));
     bag.rotation.set(eased*2.4, t*0.4, 0);
   } else {
     if (!game.introBagOut){
@@ -1597,8 +1783,7 @@ function updateIntro(dt){
       game.bagVel.copy(fwd).multiplyScalar(40); game.bagVel.y = -1;
       ribbon.visible = true;
       ribbonPts.forEach(function(p){ p.copy(game.bagPos); });
-      planeLamps.red.material.color.setHex(0x4d1a16);
-      planeLamps.green.material.color.setHex(0x2aff66);
+      setLamps(true);
       showBanner('GO !<small>Le sac est parti — à toi de sauter</small>', 1.5);
       setObjective('Lampe verte — cours sur la rampe et <b>saute</b> après le sac !');
       beep(990, 0.18, 'sine', 0.15); vibrate(40);
@@ -1612,9 +1797,10 @@ function updateIntro(dt){
   /* Pilote : debout à la rampe, course, saut, chute libre */
   if (t < 2.75){
     var run = clamp((t-1.95)/0.8, 0, 1);
-    var rz = 5.4 + run*run*7.6;
-    var ry = -0.55 - clamp((rz-8.9)/4.2,0,1)*1.25;      // suit la pente de la rampe
-    game.pos.copy(localToWorld(0.75, ry, rz));
+    var rz = 5.2 + run*run*7.8;
+    // Pieds sur la surface : origine (bassin) = surface + 1,09 m a l'echelle reelle.
+    var surfY = rz <= 8.9 ? -1.70 : -1.72 - Math.tan(0.30)*(rz-8.9) + 0.07;
+    game.pos.copy(localToWorld(0.80, surfY + 1.09, rz));
     game.speed = 42;
   } else {
     if (!game.introJumped){
@@ -1632,16 +1818,10 @@ function updateIntro(dt){
     game.bank = Math.sin(jt*1.6)*0.14;
     game.yaw = game.planeYaw;
   }
-  /* Fondu cinématique vers la poursuite */
-  var flash = $('whiteFlash');
-  if (t > 4.35 && t <= 4.85){
-    flash.style.transition = 'none';
-    flash.style.opacity = String(clamp((t-4.35)/0.5,0,1)*0.92);
-  } else if (t > 4.85){
-    resetRun(false);
-    flash.style.transition = 'opacity .55s';
-    flash.style.opacity = '0';
-    showBanner('RATTRAPE LE SAC !<small>Il est devant, plus bas — pique et tends le bras (B)</small>', 1.8);
+  /* Continuite : a 4,6 s on bascule en poursuite sur place, camera deja derriere. */
+  if (t > 4.6){
+    syncPilotMesh(dt);
+    enterFlyFromIntro();
     return;
   }
   syncPilotMesh(dt);
@@ -1693,7 +1873,7 @@ function update(dtReal){
         game.catchPose = 1.1;                                      // saisie à deux mains
         ribbon.visible = false;
         $('tPara').disabled = false;
-        showBanner('SAC RÉCUPÉRÉ !<small>Maintenant : E / PARA pour ouvrir le parachute le plus haut possible</small>', 2.2);
+        showBanner('SAC RÉCUPÉRÉ !<small>E / PARA : ouvre le parachute le plus haut possible</small>', 2.2);
         setObjective('Sac en main ! Ouvre le parachute (<b>E</b>) — chaque mètre de hauteur compte');
         beep(880,0.2,'sine',0.18); setTimeout(function(){beep(1318,0.3,'sine',0.16);},110);
         vibrate(80);
@@ -1714,10 +1894,26 @@ function update(dtReal){
     game.prox = 0;
   }
 
-  /* Collisions : surface réelle de paroi, rien hors canyon (au-dessus du rebord) */
+  /* Collisions : surface reelle de paroi (meme relief que le visuel),
+     rien hors canyon (au-dessus du rebord). Voile et bouts d'aile testes. */
   wallDist = wallDistanceAt(game.pos.x, game.pos.y, game.pos.z);
-  if (wallDist < 1.0){
-    endRun(false, game.mode==='canopy' ? 'La voile a touché la paroi.' : 'Impact contre la paroi du canyon.');
+  var hitWall = wallDist < 0.9, hitCanopy = false;
+  var perpX = Math.cos(game.yaw), perpZ = Math.sin(game.yaw);
+  if (game.mode==='canopy' && game.canopyOpen > 0.35){
+    [-5.2, 5.2].forEach(function(off){
+      var dTip = wallDistanceAt(game.pos.x + perpX*off,
+                                game.pos.y + 4.55, game.pos.z + perpZ*off);
+      if (dTip < 0.7){ hitWall = true; hitCanopy = true; }
+    });
+  } else if (game.mode==='fly'){
+    [-1.45, 1.45].forEach(function(off){
+      var dWing = wallDistanceAt(game.pos.x + perpX*off,
+                                 game.pos.y, game.pos.z + perpZ*off);
+      if (dWing < 0.15) hitWall = true;
+    });
+  }
+  if (hitWall){
+    endRun(false, hitCanopy ? 'La voile a touché la paroi.' : 'Impact contre la paroi du canyon.');
     return;
   }
   if (game.pos.z < -CANYON_LENGTH-40){ endRun(false,'Tu as dépassé la vallée sans te poser.'); return; }
@@ -1777,6 +1973,7 @@ function updateHudAndCamera(dtReal){
   /* Sac + ruban clignotant */
   if (!game.caught){
     bag.position.copy(game.bagPos);
+    if (game.mode==='fly') bag.scale.setScalar(0.8);
     bag.rotation.y += dtReal*1.4;
     var blink = (Math.sin(performance.now()*0.012)>0) ? 1 : 0.12;
     bagGlow.visible = (game.mode!=='intro' || game.introBagOut);
@@ -1793,11 +1990,12 @@ function updateHudAndCamera(dtReal){
     ribbon.material.opacity = 0.35 + 0.6*blink;
   }
 
-  /* Caméra : menu (avion en approche), intro cinématique, poursuite */
-  var back = game.mode==='canopy' ? 14.5 : 11.5;
+  /* Caméra : menu (avion en approche), intro cinématique, poursuite proche */
+  var catchZoom = (game.catchPose>0 || game.catchSlowmo>0) ? 1 : 0;
+  var back = game.mode==='canopy' ? 11.5 : catchZoom ? 6.6 : 6.9;
   var desired = new THREE.Vector3(
     game.pos.x - Math.sin(game.yaw)*back,
-    game.pos.y + (game.mode==='canopy'?5.0:3.7),
+    game.pos.y + (game.mode==='canopy'?4.4:catchZoom?2.3:2.3),
     game.pos.z + Math.cos(game.yaw)*back);
   if (game.mode==='menu'){
     var mt = performance.now()*0.001;
@@ -1807,8 +2005,9 @@ function updateHudAndCamera(dtReal){
     game.planeYaw = 0.06;
     plane.position.copy(game.planePos);
     plane.rotation.set(0,-game.planeYaw,Math.sin(mt*0.6)*0.03);
-    game.pos.set(game.planePos.x+0.75, game.planePos.y-0.55, game.planePos.z+5.6);
-    game.bagPos.set(game.planePos.x-0.75, game.planePos.y-0.85, game.planePos.z+3.4);
+    game.pos.set(game.planePos.x+0.80, game.planePos.y-0.61, game.planePos.z+5.2);
+    game.bagPos.set(game.planePos.x-0.85, game.planePos.y-1.17, game.planePos.z+2.6);
+    bag.scale.setScalar(0.62);
     bag.position.copy(game.bagPos); bag.visible = true; ribbon.visible = false;
     syncPilotMesh(dtReal);
     desired.set(centerAt(-190)+Math.sin(mt*0.11)*86, 196, -190+Math.cos(mt*0.11)*86);
@@ -1819,28 +2018,48 @@ function updateHudAndCamera(dtReal){
     var it = game.introT;
     var pf = new THREE.Vector3(Math.sin(game.planeYaw),0,-Math.cos(game.planeYaw));
     var pr = new THREE.Vector3(Math.cos(game.planeYaw),0,Math.sin(game.planeYaw));
-    var lookT;
-    if (it < 1.5){            /* dans la soute, par-dessus l'épaule du pilote */
-      desired.copy(game.planePos).addScaledVector(pf,3.2).addScaledVector(pr,-1.55);
-      desired.y += 1.05;
-      lookT = game.bagPos.clone(); lookT.y -= 1.5;
-      camPos.lerp(desired, clamp(dtReal*7,0,1));
-    } else if (it < 2.8){     /* travelling latéral, rampe et canyon */
-      desired.copy(game.planePos).addScaledVector(pr,24).addScaledVector(pf,-14);
-      desired.y += 1.6;
-      lookT = game.pos.clone();
-      camPos.lerp(desired, clamp(dtReal*2.6,0,1));
-    } else {                  /* chute libre : orbite vers l'arrière du pilote */
-      var jt2 = clamp((it-2.8)/1.6,0,1), ang = (1-jt2)*1.9;
-      desired.set(game.pos.x + Math.sin(game.yaw+ang)*15,
-                  game.pos.y + 3.4 + (1-jt2)*3,
-                  game.pos.z + Math.cos(game.yaw+ang)*15);
-      lookT = game.pos.clone(); lookT.y -= 2;
-      camPos.lerp(desired, clamp(dtReal*3.4,0,1));
+    function planeLocal(lx,ly,lz){
+      return game.planePos.clone().addScaledVector(pr,lx)
+        .add(new THREE.Vector3(0,ly,0)).addScaledVector(pf,-lz);
     }
+    /* Travelling continu, sans coupe : soute (pilote, sac, rampe, lampes
+       dans le cadre) -> sortie par la rampe -> cote avion -> derriere pilote. */
+    var portraitCam = window.innerHeight > window.innerWidth;
+    var camSide = portraitCam ? 0.45 : 1;   // cadre etroit : camera plus axiale
+    var keysCam = [
+      { t:0.0,  p:planeLocal(-2.00*camSide, 1.00, portraitCam?-4.6:-2.8) },
+      { t:1.45, p:planeLocal(-1.90*camSide, 1.10, portraitCam?-0.6:1.6) },
+      { t:1.95, p:planeLocal(-2.30, 1.35, 11.0) },
+      { t:2.75, p:planeLocal( 5.4,  1.7, 16.0) },
+      { t:3.7,  p:new THREE.Vector3(game.pos.x + Math.sin(game.yaw+0.85)*10.5,
+                                    game.pos.y + 3.6,
+                                    game.pos.z + Math.cos(game.yaw+0.85)*10.5) },
+      { t:4.6,  p:new THREE.Vector3(game.pos.x - Math.sin(game.yaw)*6.9,
+                                    game.pos.y + 2.3,
+                                    game.pos.z + Math.cos(game.yaw)*6.9) }
+    ];
+    var seg = 0;
+    while (seg < keysCam.length-2 && it > keysCam[seg+1].t) seg++;
+    var ka = keysCam[seg], kb = keysCam[seg+1];
+    var kt = clamp((it-ka.t)/Math.max(0.001,(kb.t-ka.t)), 0, 1);
+    kt = kt*kt*(3-2*kt);
+    desired.copy(ka.p).lerp(kb.p, kt);
+    var lookIntro;
+    if (it < 1.45){           /* cadre large : pilote a droite, sac a gauche, lampes en haut */
+      lookIntro = planeLocal(0.10, 0.05, 9.0);
+    } else if (it < 2.75){
+      lookIntro = game.pos.clone(); lookIntro.y -= 0.4;
+    } else {
+      lookIntro = game.pos.clone()
+        .lerp(game.bagPos, clamp((it-2.75)/1.8,0,1)*0.35);
+      lookIntro.y -= 1.2;
+    }
+    if (it < 0.05) camPos.copy(desired);
+    else camPos.lerp(desired, clamp(dtReal*6.5,0,1));
     camera.position.copy(camPos);
-    camera.lookAt(lookT);
-    camera.fov = lerp(camera.fov, it<1.5?58:70, clamp(dtReal*3,0,1));
+    camera.lookAt(lookIntro);
+    var introFov = (window.innerHeight > window.innerWidth) ? 74 : 62;
+    camera.fov = lerp(camera.fov, it<2.75 ? introFov : 68, clamp(dtReal*3,0,1));
     camera.updateProjectionMatrix();
   } else {
     camPos.lerp(desired, clamp(dtReal*5.2,0,1));
@@ -1849,14 +2068,26 @@ function updateHudAndCamera(dtReal){
       camera.position.x += (Math.random()-0.5)*game.prox*0.35;
       camera.position.y += (Math.random()-0.5)*game.prox*0.35;
     }
-    var look = new THREE.Vector3(
-      game.pos.x + Math.sin(game.yaw)*26,
-      game.pos.y - 2.5 + game.pitch*10,
-      game.pos.z - Math.cos(game.yaw)*26);
+    var look;
+    if (game.mode==='canopy'){
+      look = new THREE.Vector3(game.pos.x + Math.sin(game.yaw)*7,
+                               game.pos.y + 2.1,
+                               game.pos.z - Math.cos(game.yaw)*7);
+    } else if (catchZoom){
+      look = game.pos.clone().lerp(game.bagPos, 0.35); look.y -= 0.4;
+    } else {
+      look = new THREE.Vector3(
+        game.pos.x + Math.sin(game.yaw)*13,
+        game.pos.y - 1.6 + game.pitch*8,
+        game.pos.z - Math.cos(game.yaw)*13);
+    }
     camera.lookAt(look);
     camera.rotateZ(-game.bank*0.28);
   }
-  var targetFov = 66 + clamp((game.speed-40)*0.22,0,12) + game.prox*7;
+  var targetFov = game.mode==='intro' ? camera.fov
+    : catchZoom ? 56
+    : (window.innerHeight > window.innerWidth ? 74 : 66)
+      + clamp((game.speed-40)*0.2,0,10) + game.prox*6;
   if (Math.abs(camera.fov-targetFov)>0.1){ camera.fov=lerp(camera.fov,targetFov,clamp(dtReal*4,0,1)); camera.updateProjectionMatrix(); }
 
   /* Vent */
@@ -1914,14 +2145,22 @@ function adaptQuality(dt){
   var dpr = window.devicePixelRatio || 1;
   if (fpsEma < 42 && qualityStep < 3){
     qualityStep++;
-    renderer.setPixelRatio(Math.max(1, Math.min(dpr,1.8) - qualityStep*0.32));
-    if (qualityStep===2){ sun.shadow.mapSize.set(1024,1024);
+    renderer.setPixelRatio(Math.max(1, Math.min(dpr,1.5) - qualityStep*0.25));
+    if (qualityStep===1){ sun.shadow.mapSize.set(512,512);
       if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } }
-    if (qualityStep===3) dust.visible = false;
+    if (qualityStep===2){ renderer.shadowMap.enabled = false;
+      scene.traverse(function(o){ if (o.material) o.material.needsUpdate = true; }); }
+    if (qualityStep===3){ dust.visible = false;
+      birds.forEach(function(b){ b.visible = false; }); }
   } else if (fpsEma > 57 && qualityStep > 0){
     qualityStep--;
-    renderer.setPixelRatio(Math.max(1, Math.min(dpr,1.8) - qualityStep*0.32));
-    dust.visible = true;
+    renderer.setPixelRatio(Math.max(1, Math.min(dpr,1.5) - qualityStep*0.25));
+    if (qualityStep===0){ dust.visible = true;
+      birds.forEach(function(b){ b.visible = true; });
+      renderer.shadowMap.enabled = true;
+      sun.shadow.mapSize.set(1024,1024);
+      if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; }
+      scene.traverse(function(o){ if (o.material) o.material.needsUpdate = true; }); }
   }
 }
 
