@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>REDLINE DESCENT — V0.3.1 Tactile sans pause</title>
+<title>REDLINE DESCENT — V0.4.0 Avion GLB CC0</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1622;
@@ -276,7 +276,7 @@
 <body>
 <canvas id="gl"></canvas>
 
-<div id="badge">V0.3.1<small>TACTILE SANS PAUSE</small></div>
+<div id="badge">V0.4.0<small>AVION GLB CC0</small></div>
 <button type="button" id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
 <button type="button" id="skipBtn" class="hidden">⏭&nbsp; PASSER L'INTRO</button>
 
@@ -440,7 +440,7 @@
     <p class="tagline">La bibliothèque Three.js n'a pu être récupérée depuis aucun
       des serveurs de secours (CDN). Vérifie ta connexion, puis réessaie.</p>
     <button class="btn" id="cdnRetry">↻&nbsp; Réessayer</button>
-    <div class="support"><div class="note">REDLINE DESCENT — V0.3.1 TACTILE SANS PAUSE</div></div>
+    <div class="support"><div class="note">REDLINE DESCENT — V0.4.0 AVION GLB CC0</div></div>
   </div>
 </div>
 
@@ -450,16 +450,18 @@
    en fin de page : CDN principal, secours, puis erreur claire). */
 function initGame(){
 /* ================================================================
-   REDLINE DESCENT — V0.3.1 TACTILE SANS PAUSE
-   Production originale. V0.3.1 : le tactile de pilotage ne met
-   jamais en pause (voir section pause). Aucun texte, lieu ni asset repris d'ailleurs.
+   REDLINE DESCENT — V0.4.0 AVION GLB CC0
+   Production originale. V0.4.0 : avion de largage GLB CC0 (3dassets.dev,
+   voir README) chargé depuis un CDN, départ par la porte latérale,
+   repli sur l'avion procédural si le GLB échoue. Le tactile de
+   pilotage V0.3.1 ne met jamais en pause (voir section pause).
    Six défis sélectionnables (fjord, train, tempête, ville, glace,
    gouffre), instructeur et certification par lieu, anneaux
    optionnels, cible de précision, plateforme mobile bonus,
    records localStorage par lieu. Départ avion, sac rouge unique,
    catch + ralenti 0,5 s, parachute, score décomposé lisible.
    ================================================================ */
-var VERSION = 'V0.3.1 TACTILE SANS PAUSE';
+var VERSION = 'V0.4.0 AVION GLB CC0';
 
 /* ---------- Canyon : géométrie logique (fonctions pures) ---------- */
 var CANYON_LENGTH = 1500;           // mètres, de z=0 vers z=-1500
@@ -2044,6 +2046,118 @@ var planeProps = [], planeLamps = {};
   scene.add(plane);
 })();
 
+/* ---------- Avion GLB CC0 (3dassets.dev) : départ par la porte ----------
+   Asset vérifié CC0 : https://3dassets.dev/assets/aircraft-fleet-and-airfield-skydiving-jump-plane-e6f728ea
+   Licence : https://3dassets.dev/license — modèle 1,0 Mo, 29 966 tris,
+   13,56 x 3,21 x 11,43 m, nez +Z, porte cargo latérale gauche
+   (pivot cargo-door -0,38 / 2,10 / -0,49), clips prop-spin / open / close.
+   Le GLB est un enfant du groupe `plane` (repère local : nez -Z, rampe
+   +Z) : rotation Y de PI, échelle 1,55 (envergure ~21 m, cohérente avec
+   le pilote debout), origine décalée pour centrer le fuselage sur
+   planePos. Après rotation, la porte gauche du modèle regarde +X :
+   c'est le côté filmé pendant l'intro. Si le CDN GLB échoue (ou si le
+   boot est retombé sur Three.js classique, sans GLTFLoader), l'avion
+   procédural ci-dessus reste affiché et la séquence rampe d'origine
+   est conservée telle quelle. */
+var GLB_PLANE_URL = 'https://cdn.3dassets.dev/assets/32580/v1/model.glb';
+var glbPlane = { ready:false, active:false, failed:false, root:null,
+  mixer:null, propAction:null, openAction:null, closeAction:null,
+  doorAmt:0 };
+var proceduralPlaneParts = plane.children.slice();
+/* Ouverture sombre derrière la porte GLB : le modèle n'a pas de soute
+   modélisée, ce fond noir donne la profondeur du seuil d'où sortent
+   le sac puis le pilote (repère local plane, côté +X après rotation).
+   Dalle volontairement PLUS COURTE que le panneau cargo du GLB
+   (~4,96 m) : à 4,55 m, le plan plat dépassait la silhouette du
+   fuselage courbé aux extrémités (visible en portrait). Recentré sur
+   le seuil réel (sac z~1,05, pilote z~2,0) : 2,90 m, z de -0,40 à
+   2,50, seuil y~-0,41, linteau y~+0,77. Cadre jaune vif autour de
+   l'ouverture pour que la porte se lise d'un coup d'œil, même de
+   loin ou en contre-jour. */
+var glbDoorway = new THREE.Group();
+var doorwayDark = new THREE.Mesh(new THREE.PlaneGeometry(2.90, 1.18),
+  new THREE.MeshBasicMaterial({ color:0x0b1016, side:THREE.DoubleSide }));
+doorwayDark.rotation.y = Math.PI/2;
+glbDoorway.add(doorwayDark);
+var doorwayFrameMat = new THREE.MeshBasicMaterial({ color:0xffc21f });
+[[0, 0.63, 0, 0.07, 0.09, 3.02], [0, -0.63, 0, 0.07, 0.09, 3.02],
+ [0, 0, -1.50, 0.07, 1.35, 0.09], [0, 0, 1.50, 0.07, 1.35, 0.09]
+].forEach(function(bar){
+  var frameBar = new THREE.Mesh(
+    new THREE.BoxGeometry(bar[3], bar[4], bar[5]), doorwayFrameMat);
+  frameBar.position.set(0.02, bar[1], bar[2]);
+  glbDoorway.add(frameBar);
+});
+glbDoorway.position.set(1.00, 0.18, 1.05);
+glbDoorway.visible = false;
+plane.add(glbDoorway);
+function setGlbDoor(amt){
+  /* Porte pilotée en scrub déterministe sur les clips open/close :
+     amt 0 = fermée, 1 = ouverte. Aucune horloge propre, donc la pause
+     gèle la porte comme le reste du monde. */
+  amt = clamp(amt, 0, 1);
+  var opening = amt >= glbPlane.doorAmt;
+  glbPlane.doorAmt = amt;
+  if (!glbPlane.mixer) return;
+  var act = opening ? glbPlane.openAction : glbPlane.closeAction;
+  var other = opening ? glbPlane.closeAction : glbPlane.openAction;
+  if (other) other.enabled = false;
+  if (act){
+    act.enabled = true; act.paused = true;
+    act.time = (opening ? amt : 1 - amt) * act.getClip().duration;
+  }
+  glbPlane.mixer.update(0);
+}
+function activateGlbPlane(){
+  if (!glbPlane.ready || glbPlane.active) return;
+  glbPlane.active = true;
+  proceduralPlaneParts.forEach(function(part){ part.visible = false; });
+  if (glbPlane.root) glbPlane.root.visible = true;
+  glbDoorway.visible = true;
+  setGlbDoor(game && game.mode==='menu' ? 1 : glbPlane.doorAmt);
+}
+function loadGlbPlane(){
+  var Loader = window.REDLINE_GLTFLoader;
+  if (!Loader){ glbPlane.failed = true; return; }   // boot classique : procédural
+  try{
+    new Loader().load(GLB_PLANE_URL, function(gltf){
+      var root = new THREE.Group();
+      var model = gltf.scene;
+      model.rotation.y = Math.PI;                    // nez +Z -> nez -Z local
+      root.add(model);
+      root.scale.setScalar(1.55);
+      root.position.set(0, -2.50, 0);                // fuselage centré sur planePos
+      root.visible = false;
+      model.traverse(function(o){
+        if (o.isMesh){ o.castShadow = true; o.receiveShadow = false; }
+      });
+      plane.add(root);
+      glbPlane.root = root;
+      glbPlane.mixer = new THREE.AnimationMixer(model);
+      (gltf.animations || []).forEach(function(clip){
+        var act = glbPlane.mixer.clipAction(clip);
+        if (clip.name === 'prop-spin'){
+          glbPlane.propAction = act;
+          act.timeScale = 4;                          // ~3,6 tours/s, lisible
+          act.play();
+        } else if (clip.name === 'open'){
+          glbPlane.openAction = act; act.paused = true; act.enabled = false; act.play();
+        } else if (clip.name === 'close'){
+          glbPlane.closeAction = act; act.paused = true; act.enabled = false; act.play();
+        }
+      });
+      glbPlane.ready = true;
+      /* Pas de bascule en pleine intro procédurale (téléportation du sac
+         et du pilote) : si l'intro rampe est en cours, le GLB prendra le
+         relais à la bascule en poursuite / au prochain départ. */
+      if (!game || game.mode !== 'intro') activateGlbPlane();
+    }, undefined, function(){
+      glbPlane.failed = true;                         // CDN GLB HS : procédural
+    });
+  }catch(e){ glbPlane.failed = true; }
+}
+loadGlbPlane();
+
 /* ---------- État de partie ---------- */
 var game = null;
 function freshGame(){
@@ -2060,6 +2174,7 @@ function freshGame(){
     time:0, failReason:'', landed:false, landingBonus:0,
     rings:0, ringBonus:0, precision:0, platformBonus:0, prevZ:24, bagHeading:0,
     introT:0, introBagOut:false, introJumped:false, catchPose:0,
+    introUseGlb:false, doorTurn:0,
     planePos:new THREE.Vector3(centerAt(150), 158, 150), planeYaw:0
   };
 }
@@ -2095,6 +2210,10 @@ function resetRun(withIntro){
     /* Départ avion : l'appareil approche du canyon, sac dans la soute,
        pilote debout à la rampe. Séquence skippable (Espace / tap). */
     game.mode = 'intro'; game.introT = 0;
+    if (glbPlane.ready && !glbPlane.active) activateGlbPlane();
+    game.introUseGlb = glbPlane.active;
+    game.doorTurn = 0;
+    if (game.introUseGlb) setGlbDoor(0);
     game.planePos.set(centerAt(80)+4, 162, 185);
     game.planeYaw = Math.atan2(centerAt(-60)-centerAt(185), 245);
     game.pos.copy(game.planePos);
@@ -2103,8 +2222,13 @@ function resetRun(withIntro){
     setLamps(false);
     $('skipBtn').classList.remove('hidden');
     camPos.copy(game.planePos); camPos.y += 1.05; camPos.z -= 3.2;   // snap caméra soute
-    setObjective('Départ avion — le <span class="red">sac rouge</span> part le premier…');
-    showBanner('PRÊT ?<small>Lampe rouge… le sac glisse vers la rampe</small>', 1.6);
+    if (game.introUseGlb){
+      setObjective('Départ avion — la porte latérale s\'ouvre, le <span class="red">sac rouge</span> part le premier…');
+      showBanner('PRÊT ?<small>La porte s\'ouvre… le sac sort le premier</small>', 1.6);
+    } else {
+      setObjective('Départ avion — le <span class="red">sac rouge</span> part le premier…');
+      showBanner('PRÊT ?<small>Lampe rouge… le sac glisse vers la rampe</small>', 1.6);
+    }
   } else {
     /* Retry immédiat : directement en poursuite, sac devant. */
     game.mode = 'fly';
@@ -2117,6 +2241,8 @@ function resetRun(withIntro){
     game.bagVel.set(Math.sin(game.yaw)*20, -2.5, -Math.cos(game.yaw)*20);
     game.planePos.set(centerAt(120)+26, 178, 120);   // l'avion s'éloigne derrière
     game.planeYaw = 0.12;
+    if (glbPlane.ready && !glbPlane.active) activateGlbPlane();
+    if (glbPlane.active) setGlbDoor(0);
     ribbonPts.forEach(function(p){ p.copy(game.bagPos); });
     camPos.set(game.pos.x - Math.sin(game.yaw)*6.9, game.pos.y+2.3, game.pos.z + Math.cos(game.yaw)*6.9);
     setObjective('Rattrape le <span class="red">sac rouge</span> — maintiens <b>B</b> / ATTEINDRE pour tendre le bras');
@@ -2140,6 +2266,7 @@ function startRun(withIntro){
 function enterFlyFromIntro(){
   // Continuite : on garde positions pilote/sac/avion, aucun flash, aucun teleport.
   game.mode = 'fly';
+  if (glbPlane.ready && !glbPlane.active) activateGlbPlane();
   $('skipBtn').classList.add('hidden');
   game.yaw = game.planeYaw;
   game.speed = Math.max(42, game.speed);
@@ -2165,9 +2292,16 @@ function skipIntro(){
     // Saut direct depuis la rampe : pilote et sac places en coherence avec l'avion.
     var fwd = new THREE.Vector3(Math.sin(game.planeYaw),0,-Math.cos(game.planeYaw));
     var pr = new THREE.Vector3(Math.cos(game.planeYaw),0,Math.sin(game.planeYaw));
-    game.pos.copy(game.planePos).addScaledVector(pr,0.75).addScaledVector(fwd,-13.5);
-    game.pos.y = game.planePos.y - 2.4;
-    game.introT = 3.1; game.introJumped = true;
+    if (game.introUseGlb){
+      /* Saut direct depuis la porte latérale (+X local). */
+      game.pos.copy(game.planePos).addScaledVector(pr,3.1).addScaledVector(fwd,-0.9);
+      game.pos.y = game.planePos.y - 0.7;
+    } else {
+      game.pos.copy(game.planePos).addScaledVector(pr,0.75).addScaledVector(fwd,-13.5);
+      game.pos.y = game.planePos.y - 2.4;
+    }
+    game.introT = 3.1; game.introJumped = true; game.doorTurn = 0;
+    if (game.introUseGlb) setGlbDoor(1);
     game.jumpVel = fwd.clone().multiplyScalar(40); game.jumpVel.y = -6;
     game.bagPos.copy(game.pos).addScaledVector(fwd, 58);
     game.bagPos.y = game.pos.y - 16;
@@ -2701,7 +2835,8 @@ function syncPilotMesh(dt){
   if (game.rollT>0) rollAngle = (1 - game.rollT/0.72) * Math.PI*2 * game.rollDir;
   pilot.rotation.set(0,0,0);
   if (game.mode==='intro' || game.mode==='menu'){
-    pilot.rotateY(-game.planeYaw + poseCur.standAmt * Math.PI);
+    pilot.rotateY(-game.planeYaw + poseCur.standAmt * Math.PI
+                    + (game.doorTurn||0) * Math.PI/2);   // face à la porte GLB
     pilot.rotateX(poseCur.standAmt * Math.PI/2);          // debout -> ventre face au vent
     pilot.rotateZ(-game.bank*0.4);
   } else {
@@ -2739,6 +2874,14 @@ function updateIntro(dt){
   game.planePos.y = 162 + Math.sin(t*1.3)*0.7;
   plane.position.copy(game.planePos);
   plane.rotation.set(Math.sin(t*0.9)*0.012, -game.planeYaw, Math.sin(t*0.7)*0.02);
+  if (game.introUseGlb){
+    /* Porte GLB : ouverture 0-0,9 s (clip open), tenue ouverte pendant
+       la sortie du sac et du pilote, fermeture 3,15-4,5 s (clip close)
+       pendant que l'avion s'éloigne. */
+    var doorAmt = t < 0.9 ? clamp(t/0.9,0,1)
+      : t < 3.15 ? 1 : 1 - clamp((t-3.15)/1.35,0,1);
+    setGlbDoor(doorAmt*doorAmt*(3-2*doorAmt));   // adoucissement smoothstep
+  }
   function localToWorld(lx,ly,lz){
     var v = new THREE.Vector3(lx,ly,lz);
     v.applyEuler(new THREE.Euler(0,-game.planeYaw,0));
@@ -2746,7 +2889,17 @@ function updateIntro(dt){
   }
   /* Sac : soute -> rampe -> chute libre. Centre = surface + rayon (echelle 0,62). */
   bag.scale.setScalar(0.62);
-  if (t < 1.45){
+  if (t < 1.45 && game.introUseGlb){
+    /* Sac GLB : il sort par la porte latérale (+X local, seuil y~-0,4),
+       poussé dehors puis happé vers l'arrière par le vent relatif. */
+    var exit = clamp((t-0.55)/0.9, 0, 1);
+    var ee = exit*exit*(3-2*exit);
+    game.bagPos.copy(localToWorld(
+      lerp(0.25, 2.55, ee),
+      lerp(0.02, -0.72, ee*ee),
+      lerp(0.15, 1.05, ee)));
+    bag.rotation.set(ee*1.9, t*0.4, ee*0.8);
+  } else if (t < 1.45){
     var slide = clamp((t-0.45)/1.0, 0, 1);
     var eased = slide*slide*(3-2*slide);
     var bagZ = 2.6 + eased*10.4;
@@ -2761,8 +2914,13 @@ function updateIntro(dt){
       ribbon.visible = true;
       ribbonPts.forEach(function(p){ p.copy(game.bagPos); });
       setLamps(true);
-      showBanner('GO !<small>Le sac est parti — à toi de sauter</small>', 1.5);
-      setObjective('Lampe verte — cours sur la rampe et <b>saute</b> après le sac !');
+      if (game.introUseGlb){
+        showBanner('GO !<small>Le sac est parti par la porte — à toi de sauter</small>', 1.5);
+        setObjective('Porte ouverte — <b>saute</b> après le sac !');
+      } else {
+        showBanner('GO !<small>Le sac est parti — à toi de sauter</small>', 1.5);
+        setObjective('Lampe verte — cours sur la rampe et <b>saute</b> après le sac !');
+      }
       beep(990, 0.18, 'sine', 0.15); vibrate(40);
     }
     game.bagVel.y = Math.max(-13, game.bagVel.y - dt*7.5);
@@ -2772,7 +2930,21 @@ function updateIntro(dt){
   }
   bag.position.copy(game.bagPos);
   /* Pilote : debout à la rampe, course, saut, chute libre */
-  if (t < 2.75){
+  if (t < 2.75 && game.introUseGlb){
+    /* Pilote GLB : il se présente à la porte (face au vide, doorTurn),
+       franchit le seuil en deux pas accroupis, puis plonge dehors.
+       Bassin ~0,42 dans l'ouverture (seuil -0,4, linteau +0,75). */
+    var step = clamp((t-1.95)/0.5, 0, 1);
+    step = step*step*(3-2*step);
+    var leap = clamp((t-2.45)/0.3, 0, 1);
+    game.pos.copy(localToWorld(
+      lerp(0.80, 1.35, step) + leap*1.45,
+      lerp(0.42, 0.30, step) - leap*leap*0.95 + Math.sin(leap*Math.PI)*0.16,
+      lerp(1.95, 2.05, step) + leap*0.50));
+    var turn = clamp((t-1.80)/0.65, 0, 1);
+    game.doorTurn = turn*turn*(3-2*turn);
+    game.speed = 42;
+  } else if (t < 2.75){
     var run = clamp((t-1.95)/0.8, 0, 1);
     var rz = 5.2 + run*run*7.8;
     // Pieds sur la surface : origine (bassin) = surface + 1,09 m a l'echelle reelle.
@@ -2780,6 +2952,7 @@ function updateIntro(dt){
     game.pos.copy(localToWorld(0.80, surfY + 1.09, rz));
     game.speed = 42;
   } else {
+    if (game.introUseGlb) game.doorTurn = clamp(1-(t-2.75)/0.85, 0, 1);
     if (!game.introJumped){
       game.introJumped = true;
       game.jumpVel = fwd.clone().multiplyScalar(40); game.jumpVel.y = 2.2;
@@ -2973,8 +3146,11 @@ function updateHudAndCamera(dtReal){
   $('bonusVal').textContent = Math.round(game.bonus);
   $('ringsVal').textContent = game.rings;
   $('stateVal').textContent =
-    game.mode==='intro' ? (game.introT<1.45 ? 'Dans l\'avion — lampe rouge' :
-                           game.introT<2.75 ? 'Lampe verte — GO !' : 'Saut !') :
+    game.mode==='intro' ? (game.introUseGlb
+                             ? (game.introT<1.45 ? 'Porte latérale — le sac sort' :
+                                game.introT<2.75 ? 'GO ! À la porte' : 'Saut !')
+                             : (game.introT<1.45 ? 'Dans l\'avion — lampe rouge' :
+                                game.introT<2.75 ? 'Lampe verte — GO !' : 'Saut !')) :
     game.mode==='canopy' ? 'Sous voile' :
     game.rollT>0 ? 'Roll !' :
     game.speed<23 ? '⚠ Décrochage — pique !' :
@@ -3035,8 +3211,16 @@ function updateHudAndCamera(dtReal){
     game.planeYaw = 0.06;
     plane.position.copy(game.planePos);
     plane.rotation.set(0,-game.planeYaw,Math.sin(mt*0.6)*0.03);
-    game.pos.set(game.planePos.x+0.80, game.planePos.y-0.61, game.planePos.z+5.2);
-    game.bagPos.set(game.planePos.x-0.85, game.planePos.y-1.17, game.planePos.z+2.6);
+    if (glbPlane.active){
+      /* Pilote présenté à la porte latérale, sac à côté de lui. */
+      game.doorTurn = 1;
+      game.pos.set(game.planePos.x+0.80, game.planePos.y+0.42, game.planePos.z+1.95);
+      game.bagPos.set(game.planePos.x+0.35, game.planePos.y+0.02, game.planePos.z+0.15);
+    } else {
+      game.doorTurn = 0;
+      game.pos.set(game.planePos.x+0.80, game.planePos.y-0.61, game.planePos.z+5.2);
+      game.bagPos.set(game.planePos.x-0.85, game.planePos.y-1.17, game.planePos.z+2.6);
+    }
     bag.scale.setScalar(0.62);
     bag.position.copy(game.bagPos); bag.visible = true; ribbon.visible = false;
     syncPilotMesh(dtReal);
@@ -3056,7 +3240,20 @@ function updateHudAndCamera(dtReal){
        dans le cadre) -> sortie par la rampe -> cote avion -> derriere pilote. */
     var portraitCam = window.innerHeight > window.innerWidth;
     var camSide = portraitCam ? 0.45 : 1;   // cadre etroit : camera plus axiale
-    var keysCam = [
+    var keysCam = game.introUseGlb ? [
+      /* GLB : travelling extérieur côté porte (+X), SOUS l'aile
+         (y~-0,8, l'aile est à +1,4) pour ne jamais masquer la porte,
+         de l'avant vers l'arrière, puis derrière le pilote. */
+      { t:0.0,  p:planeLocal(portraitCam?12.5:10.5, -0.7, -4.5) },
+      { t:1.45, p:planeLocal(portraitCam?12.0:9.8, -0.9,  2.5) },
+      { t:2.75, p:planeLocal(portraitCam?11.5:9.2, -0.5,  8.0) },
+      { t:3.7,  p:new THREE.Vector3(game.pos.x + Math.sin(game.yaw+0.85)*10.5,
+                                    game.pos.y + 3.6,
+                                    game.pos.z + Math.cos(game.yaw+0.85)*10.5) },
+      { t:4.6,  p:new THREE.Vector3(game.pos.x - Math.sin(game.yaw)*6.9,
+                                    game.pos.y + 2.3,
+                                    game.pos.z + Math.cos(game.yaw)*6.9) }
+    ] : [
       { t:0.0,  p:planeLocal(-2.00*camSide, 1.00, portraitCam?-4.6:-2.8) },
       { t:1.45, p:planeLocal(-1.90*camSide, 1.10, portraitCam?-0.6:1.6) },
       { t:1.95, p:planeLocal(-2.30, 1.35, 11.0) },
@@ -3075,7 +3272,10 @@ function updateHudAndCamera(dtReal){
     kt = kt*kt*(3-2*kt);
     desired.copy(ka.p).lerp(kb.p, kt);
     var lookIntro;
-    if (it < 1.45){           /* cadre large : pilote a droite, sac a gauche, lampes en haut */
+    if (game.introUseGlb && it < 2.75){
+      /* Viser la porte, puis le pilote qui la franchit. */
+      lookIntro = planeLocal(0.9, 0.15, 1.20).lerp(game.pos, clamp((it-1.2)/1.2,0,1)*0.75);
+    } else if (it < 1.45){    /* cadre large : pilote a droite, sac a gauche, lampes en haut */
       lookIntro = planeLocal(0.10, 0.05, 9.0);
     } else if (it < 2.75){
       lookIntro = game.pos.clone(); lookIntro.y -= 0.4;
@@ -3133,6 +3333,17 @@ function updateHudAndCamera(dtReal){
 function animateAmbient(dt){
   updateEnvAnim(dt);
   for (var i=0;i<planeProps.length;i++) planeProps[i].rotation.z += dt*46;
+  if (glbPlane.active && glbPlane.mixer){
+    /* Hélices GLB (clip prop-spin) ; porte : ouverte au menu, fermée
+       pendant l'éloignement en poursuite/sous voile. En intro, la
+       porte est pilotée par la timeline de updateIntro. dt=0 en pause :
+       tout est gelé. */
+    if (game.mode==='menu' && glbPlane.doorAmt < 1)
+      setGlbDoor(Math.min(1, glbPlane.doorAmt + dt/0.9));
+    else if ((game.mode==='fly' || game.mode==='canopy') && glbPlane.doorAmt > 0)
+      setGlbDoor(Math.max(0, glbPlane.doorAmt - dt/1.4));
+    glbPlane.mixer.update(dt);
+  }
   planeLamps.strobe.material.color.setHex(((envTime*1000)%1100)<90 ? 0xffffff : 0x39424c);
   var t = envTime;
   for (var b=0;b<birds.length;b++){
@@ -3221,24 +3432,52 @@ window.REDLINE_DEBUG = { get game(){ return game; }, startRun:startRun,
   get rings(){ return ringMeshes; }, get platformPos(){ return platformPos; },
   get envTime(){ return envTime; }, propCollisionAt:propCollisionAt,
   wallDistanceAt:wallDistanceAt, halfWidthAt:halfWidthAt,
-  recordFor:recordFor, certFor:certFor, endRun:endRun, centerAt:centerAt };
+  recordFor:recordFor, certFor:certFor, endRun:endRun, centerAt:centerAt,
+  glbPlane:glbPlane, setGlbDoor:setGlbDoor };
 } /* fin initGame */
+</script>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
 </script>
 <script>
 'use strict';
-(function boot(){
+/* Amorçage V0.4.0 — deux voies, un seul démarrage :
+   1) Module ES + importmap (voie normale) : Three.js module et
+      GLTFLoader partagent la MÊME instance de Three (l'import nu
+      "three" du loader est résolu par l'importmap). Le jeu, écrit en
+      script classique, reçoit THREE et le loader en globaux.
+   2) Repli classique : si les modules/importmap échouent (navigateur
+      ancien, CDN module HS), Three.js classique est chargé depuis des
+      CDN de secours, sans GLTFLoader : l'avion procédural et la
+      séquence rampe prennent le relais. Erreur claire si tout échoue. */
+window.__redlineStarted = false;
+window.__redlineStartOnce = function(){
+  if (window.__redlineStarted) return;
+  window.__redlineStarted = true;
+  /* Verrouiller l'instance Three choisie : un CDN retardataire de
+     l'autre voie ne doit pas écraser window.THREE en pleine partie. */
+  try{ Object.defineProperty(window, 'THREE',
+    { value:window.THREE, writable:false, configurable:true }); }catch(e){}
+  initGame();
+};
+window.__redlineBootClassic = function(){
+  if (window.__redlineStarted || window.__redlineClassicBooting) return;
+  window.__redlineClassicBooting = true;
   var CDNS = [
     'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js',
     'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
     'https://unpkg.com/three@0.160.0/build/three.min.js'
   ];
   var i = 0;
-  document.getElementById('cdnRetry').addEventListener('click', function(){ location.reload(); });
   function fail(){
     document.getElementById('cdnError').classList.remove('hidden');
   }
   function attempt(){
-    if (typeof THREE !== 'undefined'){ initGame(); return; }
+    if (window.__redlineStarted) return;
+    if (typeof THREE !== 'undefined'){ window.__redlineStartOnce(); return; }
     if (i >= CDNS.length){ fail(); return; }
     var src = CDNS[i++];
     var script = document.createElement('script');
@@ -3246,7 +3485,7 @@ window.REDLINE_DEBUG = { get game(){ return game; }, startRun:startRun,
     var timer = setTimeout(function(){ if (!done){ done = true; attempt(); } }, 8000);
     script.onload = function(){
       if (done) return; done = true; clearTimeout(timer);
-      if (typeof THREE !== 'undefined') initGame(); else attempt();
+      if (typeof THREE !== 'undefined') window.__redlineStartOnce(); else attempt();
     };
     script.onerror = function(){
       if (done) return; done = true; clearTimeout(timer); attempt();
@@ -3255,7 +3494,30 @@ window.REDLINE_DEBUG = { get game(){ return game; }, startRun:startRun,
     document.head.appendChild(script);
   }
   attempt();
-})();
+};
+document.getElementById('cdnRetry').addEventListener('click', function(){ location.reload(); });
+/* Chien de garde : si la voie module ne répond pas (importmap non
+   supporté, CDN muet), basculer sur la voie classique. Le garde
+   __redlineStarted empêche tout double démarrage. */
+setTimeout(function(){
+  if (!window.__redlineStarted) window.__redlineBootClassic();
+}, 12000);
+</script>
+<script type="module">
+if (!window.__redlineStarted) try{
+  const THREE = await import('three');
+  window.THREE = THREE;
+  try{
+    const loaderMod = await import('three/addons/loaders/GLTFLoader.js');
+    window.REDLINE_GLTFLoader = loaderMod.GLTFLoader;
+  }catch(e){
+    /* Loader indisponible : le jeu démarre quand même, avion procédural. */
+    window.REDLINE_GLTFLoader = null;
+  }
+  window.__redlineStartOnce();
+}catch(e){
+  window.__redlineBootClassic();
+}
 </script>
 </body>
 </html>

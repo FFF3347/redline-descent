@@ -1,12 +1,37 @@
 # REDLINE DESCENT
 
-**V0.3.1 — TACTILE SANS PAUSE**
+**V0.4.0 — AVION GLB CC0**
 
-Production originale : saut depuis un avion cargo (rampe arrière ouverte,
-sac rouge largué le premier, lampe verte, course sur la rampe, chute libre
-cinématique puis poursuite), descente wingsuit, en un seul `index.html`
-autonome (Three.js chargé depuis un CDN avec serveurs de secours et
-message d'erreur clair si tout échoue, aucun asset externe).
+Production originale : saut depuis un avion de largage (porte latérale
+ouverte, sac rouge largué le premier, pilote qui franchit le seuil,
+chute libre cinématique puis poursuite), descente wingsuit, en un seul
+`index.html` (Three.js + GLTFLoader en modules ES via importmap, même
+instance de Three ; repli Three.js classique avec serveurs de secours
+et message d'erreur clair si tout échoue).
+
+## Avion GLB (CC0)
+
+L'avion de largage est un modèle GLB **CC0** chargé depuis un CDN
+(aucun asset copié dans ce dépôt) :
+
+- Source : <https://3dassets.dev/assets/aircraft-fleet-and-airfield-skydiving-jump-plane-e6f728ea>
+- Licence : <https://3dassets.dev/license> (CC0)
+- Fichier chargé : <https://cdn.3dassets.dev/assets/32580/v1/model.glb>
+  (1,0 Mo, 29 966 triangles, 13,56 × 3,21 × 11,43 m, nez +Z, porte
+  cargo latérale gauche, clips `prop-spin` / `open` / `close`)
+
+Intégration V0.4.0 : échelle 1,55 (envergure ~21 m, cohérente avec le
+pilote debout), hélices sur le clip `prop-spin`, porte pilotée en
+scrub déterministe sur les clips `open` / `close` (ouverture avant la
+sortie du sac, fermeture pendant l'éloignement, gelée en pause comme
+le reste du monde). Séquence de départ adaptée à la porte latérale,
+travelling extérieur côté porte, mêmes timings et même gameplay
+(sac à 1,45 s, saut à 2,75 s, poursuite à 4,6 s, skip inchangé).
+**Repli** : si le CDN GLB échoue, ou si le boot retombe sur Three.js
+classique (sans GLTFLoader), l'avion cargo procédural d'origine et sa
+séquence rampe arrière sont conservés tels quels. Le GLB ne bascule
+jamais en pleine intro procédurale (pas de téléportation) : il prend
+le relais à la bascule en poursuite ou au prochain départ.
 
 ## Six défis sélectionnables
 
@@ -33,8 +58,10 @@ anneaux), affichés sur les cartes du menu. Sélection au menu, touches
 
 ## Le principe
 
-1. Le sac glisse par la rampe et tombe le premier ; tu sautes après lui
-   (séquence skippable, retry ensuite immédiat en poursuite).
+1. Le sac sort par la porte latérale et tombe le premier ; tu sautes
+   après lui (séquence skippable, retry ensuite immédiat en poursuite).
+   En repli procédural : sac par la rampe arrière, lampe verte, course
+   sur la rampe.
    Rattrape le **sac rouge unique** et son ruban de lumière clignotante.
    La prise déclenche un ralenti de 0,5 s.
 2. Frôle les parois : la proximité accélère le vol et rapporte des points
@@ -77,6 +104,24 @@ Bouton **Soutenir (PayPal)** visible sans défilement au menu, en pause
 et en fin de partie.
 Facultatif. Le jeu reste gratuit.
 
+## V0.4.0 (avion GLB CC0, départ par la porte)
+
+- Boot module ES + importmap : Three.js et GLTFLoader partagent la
+  même instance ; repli classique (CDN de secours) sans loader, avion
+  procédural ; chien de garde 12 s, instance Three verrouillée au
+  premier démarrage (aucun double boot).
+- GLB CC0 en enfant du groupe avion existant : menu (porte ouverte,
+  pilote présenté au seuil), intro porte latérale (sac puis pilote),
+  éloignement en poursuite/sous voile porte refermée, hélices
+  `prop-spin` en continu, pause gelée (mixer à dt=0).
+- Badge « V0.4.0 AVION GLB CC0 » partout (titre, badge permanent,
+  écran d'erreur CDN, `VERSION`). Pause tactile V0.3.1 conservée,
+  bouton ❚❚ en bascule sur le `click` seul (voir ci-dessous).
+- Ouverture sombre derrière la porte : dalle raccourcie (2,90 m,
+  recentrée sur le seuil sac/pilote) pour ne plus dépasser la
+  silhouette du fuselage, cadre jaune pour lire la porte d'un coup
+  d'œil.
+
 ## Corrections V0.3.1 (bug tactile : pause dès qu'on touche l'écran)
 
 - Cause : l'auto-pause écoutait `window blur` et `pagehide` en plus de
@@ -95,8 +140,11 @@ Facultatif. Le jeu reste gratuit.
   `stopPropagation` + capture du pointeur, `touch-action:none`,
   clic synthétique et appui long bloqués en capture dans la zone
   tactile, aucun vol de focus. Bouton pause explicite : bascule sur
-  son propre `pointerdown`, clic synthétique suivant ignoré (pas de
-  double bascule).
+  le `click` **seul**, jamais sur le `pointerdown` (qui ne fait que
+  stopper la propagation, sans `preventDefault`, pour que le click
+  natif soit toujours émis) : un appui court ou long (> 700 ms) ne
+  produit donc qu'un seul click et une seule bascule, et le click
+  clavier (Entrée sur le bouton focalisé) bascule de la même façon.
 
 ## Corrections V0.3.0 (revue bloquants)
 
@@ -128,8 +176,8 @@ Facultatif. Le jeu reste gratuit.
 
 Base V0.2 conservée : pilote humain articulé (casque à visière miroir, doigts,
 membranes wingsuit, harnais, poses bank/dive/flare/reach/catch/parachute,
-tête qui précède l'inclinaison), avion cargo détaillé (soute, sièges,
-caisses, lampes, rampe, hélices), canyon en textures procédurales
+tête qui précède l'inclinaison), avion cargo procédural détaillé en repli
+(soute, sièges, caisses, lampes, rampe, hélices), canyon en textures procédurales
 (strates, bump), soleil et ombres, brume, nuages en sprites, rivière
 réfléchissante, végétation, éboulis, oiseaux, poussière, tone mapping
 ACES, qualité adaptative. Gameplay inchangé : prise, ralenti 0,5 s,
@@ -137,11 +185,12 @@ parachute après la prise, score = hauteur d'ouverture, pause complète,
 Soutenir (PayPal), En mobilité / Tactile.
 
 Preview seulement : aucun déploiement production (pas de GitHub Pages)
-avant validation en conditions réelles. Badge « V0.3.1 TACTILE SANS PAUSE » visible en permanence dans le jeu pour identifier la version
+avant validation en conditions réelles. Badge « V0.4.0 AVION GLB CC0 » visible en permanence dans le jeu pour identifier la version
 testée.
 
-Inspiration : fiche Vivier n° 113 — aucun texte, lieu ni asset copié,
-mécaniques réinterprétées dans une production originale.
+Inspiration : fiche Vivier n° 113 — aucun texte ni lieu copié,
+mécaniques réinterprétées dans une production originale. Seul asset
+externe : l'avion GLB CC0 ci-dessus, chargé depuis son CDN d'origine.
 
 ## Corrections V0.2 (revue bloquants, conservées)
 
