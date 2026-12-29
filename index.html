@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>REDLINE DESCENT — Prototype Canyon</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1622;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #gl{position:fixed;inset:0;display:block}
+  .hidden{display:none!important}
+  /* ---------- Badge version (toujours visible) ---------- */
+  #badge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;z-index:40;
+    background:rgba(10,14,20,.72);border:1px solid #e5322d;border-left:5px solid #e5322d;
+    padding:6px 10px;border-radius:8px;font-weight:800;letter-spacing:.06em;font-size:13px;pointer-events:none}
+  #badge small{display:block;font-weight:600;letter-spacing:.14em;font-size:10px;color:#ffb3ae}
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;z-index:20;pointer-events:none}
+  #objective{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);
+    background:rgba(10,14,20,.62);padding:8px 16px;border-radius:999px;font-weight:700;font-size:clamp(13px,2.6vw,18px);
+    text-align:center;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #objective .red{color:#ff5a52}
+  #gauges{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+    background:rgba(10,14,20,.55);border-radius:12px;padding:10px 14px;min-width:150px}
+  #gauges .big{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  #gauges .unit{font-size:12px;color:#cfe3f5;font-weight:700;letter-spacing:.08em}
+  #gauges .row{margin-top:6px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+  #prox{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:right;
+    background:rgba(10,14,20,.55);border-radius:12px;padding:10px 14px;min-width:150px}
+  #prox .big{font-size:26px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+  #proxLabel{font-size:11px;font-weight:800;letter-spacing:.12em;color:#cfe3f5}
+  #prox.hot{outline:2px solid #ffb020}
+  #prox.hot #proxLabel{color:#ffb020}
+  #bagDist{position:absolute;top:calc(env(safe-area-inset-top,0px) + 58px);left:50%;transform:translateX(-50%);
+    font-weight:800;font-size:15px;text-shadow:0 1px 6px #000;font-variant-numeric:tabular-nums}
+  #bagArrow{display:inline-block;color:#ff5a52;font-size:20px;transition:transform .08s linear}
+  #banner{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);text-align:center;
+    font-size:clamp(30px,7vw,58px);font-weight:900;letter-spacing:.04em;text-shadow:0 3px 18px rgba(0,0,0,.65);
+    opacity:0;transition:opacity .15s}
+  #banner small{display:block;font-size:clamp(14px,3vw,20px);font-weight:700;color:#ffe1de}
+  #banner.show{opacity:1}
+  #scorePop{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .2s}
+  #scorePop .n{font-size:clamp(64px,16vw,140px);font-weight:900;line-height:.95;color:#ffd23f;
+    text-shadow:0 4px 26px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+  #scorePop .l{font-size:clamp(13px,3vw,19px);font-weight:800;letter-spacing:.16em;text-shadow:0 2px 10px #000}
+  #scorePop.show{opacity:1}
+  #pauseBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:41;
+    width:48px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(10,14,20,.72);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+  /* ---------- Tactile deux pouces ---------- */
+  #touchUI{position:fixed;inset:0;z-index:25;pointer-events:none}
+  #stickZone{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto}
+  #stickBase{position:absolute;left:34px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);
+    width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
+    background:rgba(10,14,20,.35)}
+  #stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
+    background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
+  #touchBtns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);
+    display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+  .tbtn{width:92px;height:64px;border-radius:16px;border:2px solid rgba(255,255,255,.5);
+    background:rgba(10,14,20,.6);color:#fff;font-weight:900;font-size:14px;letter-spacing:.05em;cursor:pointer}
+  .tbtn:active,.tbtn.on{background:#e5322d;border-color:#fff}
+  .tbtn:disabled{opacity:.38}
+  #touchLabel{position:absolute;left:34px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);
+    font-size:11px;font-weight:800;letter-spacing:.12em;color:#eaf4ff;text-shadow:0 1px 5px #000}
+  @media (hover:hover) and (pointer:fine){ #touchUI{display:none} }
+  /* ---------- Écrans ---------- */
+  .screen{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,rgba(6,12,20,.38),rgba(6,12,20,.78));padding:16px;overflow:auto}
+  .panel{background:rgba(10,16,24,.92);border:1px solid rgba(255,255,255,.18);border-radius:20px;
+    max-width:640px;width:100%;padding:26px 26px 22px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55);
+    max-height:calc(100dvh - 32px);overflow:auto}
+  h1{margin:0;font-size:clamp(34px,8vw,58px);font-weight:900;letter-spacing:.03em;line-height:1}
+  h1 .red{color:#e5322d}
+  .tagline{margin:10px 0 4px;color:#d7e7f5;font-size:15px;line-height:1.45}
+  .btn{display:inline-block;margin:8px 4px 0;padding:15px 30px;border-radius:14px;border:0;cursor:pointer;
+    background:#e5322d;color:#fff;font-size:19px;font-weight:900;letter-spacing:.05em;text-decoration:none}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);font-size:15px;padding:12px 20px}
+  .support{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
+  .support .note{font-size:13px;color:#cfe3f5;margin-top:8px}
+  .controlsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;text-align:left;
+    margin:16px auto 4px;max-width:520px;font-size:14px;line-height:1.5}
+  .controlsGrid b{color:#ffd23f;white-space:nowrap}
+  @media (max-width:560px){.controlsGrid{grid-template-columns:1fr}}
+  /* ---------- Pause ---------- */
+  #pause .panel{max-width:680px;text-align:left}
+  #pause h2{margin:0 0 4px;font-size:30px;font-weight:900}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 16px}
+  .tab{padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);cursor:pointer;
+    background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:15px}
+  .tab.active{background:#e5322d;border-color:#e5322d}
+  .tabPage{min-height:220px;font-size:15px;line-height:1.55}
+  #mapCanvas{width:100%;height:300px;background:#0d1c2b;border-radius:14px;border:1px solid rgba(255,255,255,.2)}
+  .legend{font-size:13px;color:#cfe3f5;margin-top:8px}
+  .legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 12px;vertical-align:-1px}
+  .setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;
+    border-bottom:1px solid rgba(255,255,255,.12)}
+  .setting label{font-weight:700}
+  .setting input[type=range]{width:170px;accent-color:#e5322d}
+  .setting select{background:#162636;color:#fff;border:1px solid rgba(255,255,255,.35);
+    border-radius:9px;padding:8px 10px;font-size:15px}
+  .switch{width:58px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.14);position:relative;cursor:pointer;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:#fff;transition:left .15s}
+  .switch.on{background:#e5322d}
+  .switch.on::after{left:29px}
+  #resumeBtn{width:100%;margin-top:18px;font-size:21px;padding:17px}
+  /* ---------- Échec / résultat ---------- */
+  #whiteFlash{position:fixed;inset:0;background:#fff;z-index:60;opacity:0;pointer-events:none}
+  #endTitle{font-size:clamp(34px,8vw,52px);font-weight:900;margin:0}
+  #endScore{font-size:clamp(58px,15vw,110px);font-weight:900;color:#ffd23f;line-height:1;
+    font-variant-numeric:tabular-nums;margin:8px 0 2px}
+  #endDetail{color:#d7e7f5;font-size:15px;line-height:1.6;white-space:pre-line}
+  /* ---------- Petit paysage (hauteur faible) : Reprendre toujours visible ---------- */
+  @media (max-height:520px){
+    .screen{padding:8px}
+    .panel{padding:14px 18px 12px;max-height:calc(100dvh - 16px)}
+    h1{font-size:34px}
+    .tagline{font-size:13px;margin:6px 0 2px}
+    .btn{padding:11px 22px;font-size:16px}
+    .controlsGrid{font-size:12.5px;margin:10px auto 2px;gap:3px 16px}
+    .support{margin-top:10px;padding-top:10px}
+    #pause h2{font-size:22px}
+    .tabs{margin:8px 0 10px}
+    .tab{padding:7px 13px;font-size:14px}
+    .tabPage{min-height:0;font-size:14px}
+    #mapCanvas{height:150px}
+    .setting{padding:7px 0}
+    #resumeBtn{position:sticky;bottom:0;margin-top:12px;padding:13px;font-size:18px;
+      box-shadow:0 -10px 24px rgba(10,16,24,.85)}
+    #endScore{font-size:52px}
+  }
+  /* ---------- Portrait : HUD dégagé des pouces ---------- */
+  @media (orientation:portrait){
+    #gauges{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto;left:10px;
+      padding:7px 11px;min-width:118px}
+    #gauges .big{font-size:25px}
+    #gauges .row{font-size:12px;margin-top:3px}
+    #prox{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:auto;right:10px;
+      padding:7px 11px;min-width:118px}
+    #prox .big{font-size:20px}
+    #objective{top:calc(env(safe-area-inset-top,0px) + 158px);font-size:13px;
+      white-space:normal;border-radius:16px;line-height:1.3}
+    #bagDist{top:calc(env(safe-area-inset-top,0px) + 236px)}
+    #stickBase{left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+      width:104px;height:104px}
+    #touchLabel{left:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
+    #touchBtns{right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);gap:10px}
+    .tbtn{width:92px;height:58px;font-size:12.5px;padding:0 2px}
+  }
+  /* ---------- Erreur CDN ---------- */
+  #cdnError{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    background:#0b1622;padding:20px;text-align:center}
+  #cdnError .panel{max-width:480px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="badge">V0.1.0<small>PROTOTYPE CANYON</small></div>
+<button id="pauseBtn" class="hidden" aria-label="Pause">❚❚</button>
+
+<div id="hud" class="hidden">
+  <div id="objective"></div>
+  <div id="bagDist"><span id="bagArrow">➤</span> <span id="bagDistTxt"></span></div>
+  <div id="banner"></div>
+  <div id="scorePop"><div class="n" id="scorePopN">0</div><div class="l">HAUTEUR D'OUVERTURE (m)</div></div>
+  <div id="gauges">
+    <div><span class="big" id="speedVal">0</span> <span class="unit">km/h</span></div>
+    <div class="row">Altitude <span id="altVal">0</span> m</div>
+    <div class="row" id="stateVal">Vol</div>
+  </div>
+  <div id="prox">
+    <div id="proxLabel">PROXIMITÉ PAROI</div>
+    <div class="big" id="proxVal">—</div>
+    <div class="row" style="font-size:13px;font-weight:700">Bonus <span id="bonusVal">0</span> pts</div>
+  </div>
+</div>
+
+<div id="touchUI" class="hidden">
+  <div id="stickZone">
+    <div id="touchLabel">TACTILE · POUCE GAUCHE : PILOTER</div>
+    <div id="stickBase"><div id="stickKnob"></div></div>
+  </div>
+  <div id="touchBtns">
+    <button class="tbtn" id="tRoll">ROLL</button>
+    <button class="tbtn" id="tReach">ATTEINDRE</button>
+    <button class="tbtn" id="tPara" disabled>PARA</button>
+  </div>
+</div>
+
+<!-- Écran de départ -->
+<div class="screen" id="startScreen">
+  <div class="panel">
+    <h1>REDLINE<br><span class="red">DESCENT</span></h1>
+    <p class="tagline">Descente wingsuit dans un canyon. Rattrape le <b style="color:#ff5a52">sac rouge</b>
+      et son ruban de lumière clignotante, frôle les parois pour accélérer, puis ouvre ton parachute
+      le plus haut possible : la hauteur d'ouverture, c'est ton score.</p>
+    <button class="btn" id="launchBtn">▶&nbsp; LANCER LA DESCENTE</button>
+    <div class="controlsGrid">
+      <div><b>← → / A D</b> — inclinaison (bank)</div>
+      <div><b>↑ ↓ / W S</b> — ressource (flare) / piqué (dive)</div>
+      <div><b>Espace</b> — roll (tonneau)</div>
+      <div><b>B</b> (maintenir) — atteindre le sac</div>
+      <div><b>E</b> — parachute (après la prise)</div>
+      <div><b>P / Échap</b> — pause · <b>R</b> — recommencer</div>
+      <div><b>Manette</b> — stick gauche, A roll, X atteindre, Y parachute, Start pause/reprise, LB/RB onglets en pause</div>
+      <div><b>En mobilité / Tactile</b> — pouce gauche piloter, pouce droit boutons</div>
+    </div>
+    <div class="support">
+      <a class="btn ghost" target="_blank" rel="noopener"
+         href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
+      <div class="note">Facultatif. Le jeu reste gratuit.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Menu pause complet -->
+<div class="screen hidden" id="pause">
+  <div class="panel">
+    <h2>Pause</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="carte">Carte</button>
+      <button class="tab" data-tab="controles">Contrôles</button>
+      <button class="tab" data-tab="reglages">Réglages</button>
+      <button class="tab" data-tab="sortie">Sortie</button>
+    </div>
+
+    <div class="tabPage" id="tab-carte">
+      <canvas id="mapCanvas" width="600" height="300"></canvas>
+      <div class="legend">Canyon vu de dessus.
+        <span class="dot" style="background:#fff"></span>Toi
+        <span class="dot" style="background:#e5322d"></span>Sac rouge
+        <span class="dot" style="background:#ffd23f"></span>Zone d'atterrissage</div>
+    </div>
+
+    <div class="tabPage hidden" id="tab-controles">
+      <div class="controlsGrid" style="margin-top:0">
+        <div><b>← → / A D</b> — inclinaison (bank), virage</div>
+        <div><b>↑ / W</b> — ressource (flare) : la vitesse devient portance</div>
+        <div><b>↓ / S</b> — piqué (dive) : la gravité accélère</div>
+        <div><b>Espace</b> — roll (tonneau complet)</div>
+        <div><b>B</b> (maintenir) — tendre le bras, atteindre le sac de plus loin</div>
+        <div><b>E</b> — ouvrir le parachute (seulement après la prise du sac)</div>
+        <div><b>P / Échap</b> — pause · <b>R</b> — recommencer tout de suite</div>
+        <div><b>Manette</b> — stick gauche piloter, A roll, X atteindre, Y parachute, Start pause/reprise, en pause LB/RB onglets et A/B reprendre</div>
+        <div><b>En mobilité / Tactile</b> — deux pouces : gauche piloter, droit ROLL / ATTEINDRE / PARA</div>
+      </div>
+      <p>Frôler une paroi accélère le vol et rapporte des points de proximité.
+         Trop lent, l'aile décroche : pique pour reprendre de la vitesse.</p>
+    </div>
+
+    <div class="tabPage hidden" id="tab-reglages">
+      <div class="setting"><label for="sensRange">Sensibilité du pilotage</label>
+        <input type="range" id="sensRange" min="50" max="160" value="100"></div>
+      <div class="setting"><label>Inverser l'axe vertical</label>
+        <button class="switch" id="invertSwitch" aria-label="Inverser l'axe vertical"></button></div>
+      <div class="setting"><label for="qualitySel">Qualité d'affichage</label>
+        <select id="qualitySel">
+          <option value="auto" selected>Automatique</option>
+          <option value="high">Haute</option>
+          <option value="low">Économe</option>
+        </select></div>
+      <div class="setting"><label>Son (vent et signaux)</label>
+        <button class="switch on" id="soundSwitch" aria-label="Son"></button></div>
+      <div class="setting"><label>Vibrations (En mobilité / Tactile)</label>
+        <button class="switch on" id="vibSwitch" aria-label="Vibrations"></button></div>
+    </div>
+
+    <div class="tabPage hidden" id="tab-sortie" style="text-align:center">
+      <p>Quitter la descente en cours, ou recommencer depuis le départ du canyon.</p>
+      <button class="btn ghost" id="restartBtn">↻&nbsp; Recommencer la descente</button><br>
+      <button class="btn ghost" id="quitBtn">Quitter vers l'écran de départ</button>
+      <div class="support">
+        <a class="btn ghost" target="_blank" rel="noopener"
+           href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
+        <div class="note">Facultatif. Le jeu reste gratuit.</div>
+      </div>
+    </div>
+
+    <button class="btn" id="resumeBtn">▶&nbsp; Reprendre</button>
+  </div>
+</div>
+
+<!-- Fin de partie -->
+<div class="screen hidden" id="endScreen">
+  <div class="panel">
+    <h2 id="endTitle">Atterrissage</h2>
+    <div id="endScore">0</div>
+    <div id="endDetail"></div>
+    <button class="btn" id="retryBtn">↻&nbsp; REESSAYER</button>
+    <div class="support">
+      <a class="btn ghost" target="_blank" rel="noopener"
+         href="https://www.paypal.com/qrcodes/managed/1e6bf19e-b7ea-45c5-89d6-62e0c1f92a93?utm_source=consweb_more">❤&nbsp; Soutenir (PayPal)</a>
+      <div class="note">Facultatif. Le jeu reste gratuit.</div>
+    </div>
+  </div>
+</div>
+
+<div id="whiteFlash"></div>
+
+<div id="cdnError" class="hidden">
+  <div class="panel">
+    <h2 style="margin:0 0 8px">Impossible de charger le moteur 3D</h2>
+    <p class="tagline">La bibliothèque Three.js n'a pu être récupérée depuis aucun
+      des serveurs de secours (CDN). Vérifie ta connexion, puis réessaie.</p>
+    <button class="btn" id="cdnRetry">↻&nbsp; Réessayer</button>
+    <div class="support"><div class="note">REDLINE DESCENT — V0.1.0 PROTOTYPE CANYON</div></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* Le jeu démarre via initGame() une fois Three.js chargé (voir amorçage
+   en fin de page : CDN principal, secours, puis erreur claire). */
+function initGame(){
+/* ================================================================
+   REDLINE DESCENT — V0.1.0 PROTOTYPE CANYON
+   Production originale. Aucun texte, lieu ni asset repris d'ailleurs.
+   Vol : portance / traînée, dive, flare, bank, roll, proximité
+   parois qui accélère, prise du sac rouge (ralenti 0,5 s),
+   parachute après la prise, score = hauteur d'ouverture.
+   ================================================================ */
+var VERSION = 'V0.1.0 PROTOTYPE CANYON';
+
+/* ---------- Canyon : géométrie logique (fonctions pures) ---------- */
+var CANYON_LENGTH = 1500;           // mètres, de z=0 vers z=-1500
+var LANDING_Z = -1360;              // centre de la zone d'atterrissage
+function centerAt(z){               // axe du canyon
+  var d = -z;
+  return Math.sin(d * 0.0042) * 55 + Math.sin(d * 0.0016 + 1.3) * 40;
+}
+function halfWidthAt(z){            // demi-largeur libre
+  var d = -z;
+  var w = 34 + Math.sin(d * 0.006 + 0.7) * 9 + Math.sin(d * 0.0021) * 6;
+  if (d > 1280) w += (d - 1280) * 0.55;          // la vallée s'ouvre
+  return Math.max(22, w);
+}
+function wallHeightAt(z){
+  var d = -z, h = 118 + Math.sin(d * 0.005 + 2.0) * 22;
+  if (d > 1280) h = Math.max(14, h - (d - 1280) * 0.55);
+  return h;
+}
+function wallSurfaceOffset(z, y){
+  // Déport réel de la surface de paroi à l'altitude y (la paroi s'évase
+  // vers le haut : out = demi-largeur + t²·46, comme la géométrie 3D).
+  var h = wallHeightAt(z), t = clamp(y/h, 0, 1);
+  return halfWidthAt(z) + t*t*46;
+}
+function wallDistanceAt(x, y, z){
+  // Distance perpendiculaire approchée à la surface de paroi.
+  // Au-dessus du rebord (hors canyon) : Infinity, aucune proximité.
+  var h = wallHeightAt(z);
+  if (y > h) return Infinity;
+  var horiz = wallSurfaceOffset(z, y) - Math.abs(x - centerAt(z));
+  var slope = 2 * clamp(y/h,0,1) * 46 / h;          // dx/dy de la paroi
+  return horiz / Math.sqrt(1 + slope*slope);
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+
+/* ---------- Physique de vol (fonction pure, testable) ----------
+   Entrées : état {speed,pitch,bank}, commandes {pitchIn,bankIn},
+   proximité paroi (m). Portance : la ressource convertit la vitesse
+   en montée ; traînée quadratique ; piqué = gravité le long de la
+   trajectoire ; frôler une paroi ajoute une accélération.        */
+function stepFlight(s, pitchIn, bankIn, wallDist, dt, sens, reach){
+  var G = 9.81;
+  var targetBank = bankIn * 1.15;                       // ~66°
+  s.bank = lerp(s.bank, targetBank, clamp(dt*4.2,0,1));
+  var pitchRate = pitchIn * 0.85 * sens;
+  s.pitch = clamp(s.pitch + pitchRate*dt, -0.95, 0.45);
+  if (s.speed < 23) s.pitch = clamp(s.pitch - dt*0.9, -0.95, 0.45); // décrochage : le nez tombe
+  var drag = 0.0026 * s.speed * s.speed;                // traînée
+  var accel = -G * Math.sin(s.pitch) - drag + 4.6;      // gravité + poussée de base du glide
+  var prox = 0;
+  if (wallDist >= 0 && wallDist < 8){ prox = clamp((8 - wallDist) / 8, 0, 1); accel += prox * 4.5; } // proximité réelle bornée = accélération
+  if (reach) accel -= 3.8;                               // bras tendu : traînée, ça coûte de la vitesse
+  s.speed = clamp(s.speed + accel*dt, 12, 68);
+  var sink = Math.max(2.2, 17.0 - s.speed * 0.22) + (reach ? 1.6 : 0); // taux de chute du glide
+  if (s.speed < 23) sink += (23 - s.speed) * 0.55;      // décrochage
+  var vy = Math.sin(s.pitch) * s.speed - sink;          // portance nette
+  var yawRate = Math.tan(s.bank) * G / Math.max(18, s.speed) * 1.55;
+  s.yaw += yawRate * dt;
+  var vh = Math.cos(s.pitch) * s.speed;
+  return { vx: Math.sin(s.yaw)*vh, vy: vy, vz: -Math.cos(s.yaw)*vh, prox: prox, sink: sink };
+}
+
+/* ---------- Réglages ---------- */
+var settings = { sens:1, invertY:false, quality:'auto', sound:true, vib:true };
+try{ var saved = JSON.parse(localStorage.getItem('redline-settings')||'null');
+     if (saved) for (var k in settings) if (k in saved) settings[k] = saved[k]; }catch(e){}
+function saveSettings(){ try{ localStorage.setItem('redline-settings', JSON.stringify(settings)); }catch(e){} }
+
+/* ---------- Audio procédural (vent + signaux) ---------- */
+var audio = { ctx:null, windGain:null, windFilter:null };
+function initAudio(){
+  if (audio.ctx || !window.AudioContext) return;
+  try{
+    var ctx = new (window.AudioContext||window.webkitAudioContext)();
+    var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0), last = 0;
+    for (var i=0;i<len;i++){ var w = Math.random()*2-1; last = (last + 0.03*w)/1.03; data[i] = last*3.2; }
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var filter = ctx.createBiquadFilter(); filter.type='bandpass'; filter.frequency.value=520; filter.Q.value=0.6;
+    var gain = ctx.createGain(); gain.gain.value = 0;
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
+    audio.ctx = ctx; audio.windGain = gain; audio.windFilter = filter;
+  }catch(e){}
+}
+function beep(freq, dur, type, vol){
+  if (!settings.sound || !audio.ctx) return;
+  var ctx = audio.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type||'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol||0.16, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+}
+function vibrate(ms){ if (settings.vib && navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }
+
+/* ---------- Scène Three.js ---------- */
+var canvas = document.getElementById('gl');
+var renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true });
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b8dd);
+scene.fog = new THREE.Fog(0x9fc6e4, 260, 1150);
+var camera = new THREE.PerspectiveCamera(68, 1, 0.1, 2600);
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x8a5a38, 0.95));
+var sun = new THREE.DirectionalLight(0xfff2d8, 1.9);
+sun.position.set(180, 320, 120); scene.add(sun);
+
+function applyQuality(){
+  var dpr = window.devicePixelRatio || 1;
+  var ratio = settings.quality==='low' ? 1 : settings.quality==='high' ? Math.min(dpr,2.5) : Math.min(dpr,1.8);
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', applyQuality);
+
+/* --- Parois, sol, rivière : rubans procéduraux à couleurs par sommet --- */
+function buildRibbon(step, fn){
+  var pos=[], col=[], idx=[], n=0;
+  for (var z=60; z>=-CANYON_LENGTH-160; z-=step){
+    var pts = fn(z);
+    for (var i=0;i<pts.length;i++){ pos.push(pts[i][0],pts[i][1],z); col.push(pts[i][2],pts[i][3],pts[i][4]); }
+    if (n>0){ var a=(n-1)*pts.length;
+      for (var j=0;j<pts.length-1;j++){ idx.push(a+j,a+j+pts.length,a+j+1, a+j+1,a+j+pts.length,a+j+pts.length+1); } }
+    n++;
+  }
+  var g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide }));
+}
+function strata(y, seed){
+  var band = Math.floor((y + seed*7) / 13) % 4;
+  var cols = [[0.62,0.36,0.22],[0.72,0.45,0.28],[0.55,0.30,0.20],[0.78,0.55,0.36]];
+  var c = cols[(band+4)%4], v = 0.92 + ((seed*37)%10)/90;
+  return [c[0]*v, c[1]*v, c[2]*v];
+}
+function wallPoints(side){
+  return function(z){
+    var c = centerAt(z), hw = halfWidthAt(z), h = wallHeightAt(z);
+    var jag = Math.sin(z*0.11+side*3.1)*2.4 + Math.sin(z*0.031+side)*3.4;
+    var pts=[], levels=[0,0.12,0.24,0.36,0.48,0.60,0.72,0.83,0.92,1.0];
+    for (var i=0;i<levels.length;i++){
+      var t=levels[i], y=t*h;
+      var out = hw + t*t*46 + jag*(0.3+t) + Math.sin(z*0.07+t*9+side*2)*3.6 + ((Math.floor(t*10)%2)?2.6:-1.4);
+      var col = strata(y, Math.floor(-z/20)+i*3+side);
+      if (t===1) col=[0.36,0.48,0.28];                 // herbe sur le rebord
+      pts.push([c + side*out, y, col[0],col[1],col[2]]);
+    }
+    pts.push([c + side*(hw+230), h+4, 0.36,0.48,0.28]); // plateau
+    return pts;
+  };
+}
+scene.add(buildRibbon(20, wallPoints(-1)));
+scene.add(buildRibbon(20, wallPoints( 1)));
+scene.add(buildRibbon(20, function(z){                 // sol du canyon
+  var c=centerAt(z), hw=halfWidthAt(z)+6;
+  return [[c-hw,0,0.58,0.44,0.30],[c-hw*0.4,0,0.64,0.50,0.34],[c+hw*0.4,0,0.64,0.50,0.34],[c+hw,0,0.58,0.44,0.30]];
+}));
+scene.add(buildRibbon(20, function(z){                 // rivière
+  var c=centerAt(z)+Math.sin(z*0.01)*6;
+  return [[c-7,0.35,0.16,0.45,0.62],[c+7,0.35,0.20,0.55,0.72]];
+}));
+
+/* --- Rochers et pins sur les rebords --- */
+(function scatter(){
+  var rockGeo = new THREE.DodecahedronGeometry(1,0);
+  var rockMat = new THREE.MeshLambertMaterial({ color:0x7a4a30 });
+  var rocks = new THREE.InstancedMesh(rockGeo, rockMat, 220);
+  var pineGeo = new THREE.ConeGeometry(2.6, 9, 6);
+  var pineMat = new THREE.MeshLambertMaterial({ color:0x2e5d33 });
+  var pines = new THREE.InstancedMesh(pineGeo, pineMat, 260);
+  var m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), seed=7;
+  function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  for (var i=0;i<220;i++){
+    var z=-rnd()*CANYON_LENGTH, side=rnd()<0.5?-1:1;
+    var x=centerAt(z)+side*(halfWidthAt(z)+3+rnd()*16), s=1+rnd()*4.2;
+    e.set(rnd()*3,rnd()*3,rnd()*3); q.setFromEuler(e);
+    m.compose(new THREE.Vector3(x,s*0.4,z), q, new THREE.Vector3(s,s,s)); rocks.setMatrixAt(i,m);
+  }
+  for (var j=0;j<260;j++){
+    var z2=-rnd()*CANYON_LENGTH, side2=rnd()<0.5?-1:1;
+    var x2=centerAt(z2)+side2*(halfWidthAt(z2)+52+rnd()*90), s2=0.8+rnd()*1.1;
+    e.set(0,rnd()*3,0); q.setFromEuler(e);
+    m.compose(new THREE.Vector3(x2, wallHeightAt(z2)+4*s2, z2), q, new THREE.Vector3(s2,s2,s2)); pines.setMatrixAt(j,m);
+  }
+  scene.add(rocks); scene.add(pines);
+})();
+
+/* --- Zone d'atterrissage --- */
+var targetRing = new THREE.Mesh(
+  new THREE.RingGeometry(9, 13, 40),
+  new THREE.MeshBasicMaterial({ color:0xffd23f, side:THREE.DoubleSide }));
+targetRing.rotation.x = -Math.PI/2;
+targetRing.position.set(centerAt(LANDING_Z), 0.6, LANDING_Z);
+scene.add(targetRing);
+var targetDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(3.2, 24),
+  new THREE.MeshBasicMaterial({ color:0xe5322d, side:THREE.DoubleSide }));
+targetDisc.rotation.x = -Math.PI/2;
+targetDisc.position.set(centerAt(LANDING_Z), 0.65, LANDING_Z);
+scene.add(targetDisc);
+
+/* --- Nuages simples --- */
+for (var ci=0; ci<16; ci++){
+  var cloud = new THREE.Group();
+  var cm = new THREE.MeshLambertMaterial({ color:0xffffff, transparent:true, opacity:0.85 });
+  for (var cj=0; cj<4; cj++){
+    var puff = new THREE.Mesh(new THREE.SphereGeometry(9+((ci*7+cj*13)%9), 10, 8), cm);
+    puff.scale.y = 0.42; puff.position.set(cj*11-16, (cj%2)*2.5, (cj%3)*5);
+    cloud.add(puff);
+  }
+  cloud.position.set(((ci*173)%700)-350, 210+(ci*29)%70, -ci*105+40);
+  scene.add(cloud);
+}
+
+/* ---------- Pilote wingsuit (simple, lisible) ---------- */
+var pilot = new THREE.Group();
+(function buildPilot(){
+  var suit = new THREE.MeshLambertMaterial({ color:0x18324a });
+  var accent = new THREE.MeshLambertMaterial({ color:0xe5322d });
+  var wingMat = new THREE.MeshLambertMaterial({ color:0x1f4d6e, side:THREE.DoubleSide });
+  var body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 1.15, 4, 10), suit);
+  body.rotation.x = Math.PI/2; pilot.add(body);
+  var helmet = new THREE.Mesh(new THREE.SphereGeometry(0.30, 14, 12),
+    new THREE.MeshLambertMaterial({ color:0xf2f4f6 }));
+  helmet.position.set(0, 0.10, -0.95); pilot.add(helmet);
+  var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.36,0.10,1.5), accent);
+  stripe.position.set(0,0.34,0.05); pilot.add(stripe);
+  function wing(side){
+    var shape = new THREE.Shape();
+    shape.moveTo(0,0.75); shape.lineTo(side*2.35,-0.15); shape.lineTo(side*2.15,0.85);
+    shape.lineTo(side*0.55,1.05); shape.lineTo(0,0.75);
+    var mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), wingMat);
+    mesh.rotation.x = Math.PI/2; mesh.position.y = -0.05;
+    return mesh;
+  }
+  pilot.add(wing(-1)); pilot.add(wing(1));
+  var legWing = new THREE.Mesh(new THREE.BoxGeometry(1.15,0.06,1.05), wingMat);
+  legWing.position.set(0,-0.05,0.95); pilot.add(legWing);
+})();
+/* Bras tendu (touche B / ATTEINDRE) */
+var arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.95, 3, 8),
+  new THREE.MeshLambertMaterial({ color:0xe5322d }));
+arm.rotation.x = Math.PI/2; arm.position.set(0.55,-0.1,-1.15); arm.visible=false;
+pilot.add(arm);
+pilot.scale.set(1.3,1.3,1.3);
+scene.add(pilot);
+
+/* ---------- Parachute ---------- */
+var canopy = new THREE.Group();
+(function buildCanopy(){
+  var dome = new THREE.Mesh(
+    new THREE.SphereGeometry(4.6, 20, 10, 0, Math.PI*2, 0, Math.PI*0.48),
+    new THREE.MeshLambertMaterial({ color:0xe5322d, side:THREE.DoubleSide }));
+  dome.scale.set(1.25, 0.62, 0.8); canopy.add(dome);
+  var lineMat = new THREE.LineBasicMaterial({ color:0x22303c });
+  [[-4.6,0],[4.6,0],[-2.6,-2.6],[2.6,-2.6],[-2.6,2.6],[2.6,2.6]].forEach(function(p){
+    var g = new THREE.BufferGeometry().setFromPoints(
+      [new THREE.Vector3(p[0],0.4,p[1]), new THREE.Vector3(0,-4.6,0)]);
+    canopy.add(new THREE.Line(g, lineMat));
+  });
+  canopy.visible = false; scene.add(canopy);
+})();
+
+/* ---------- Sac rouge unique + ruban de lumière clignotante ---------- */
+var bag = new THREE.Group();
+var bagLight, bagGlow, ribbon, ribbonPts = [];
+(function buildBag(){
+  var sack = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 14),
+    new THREE.MeshLambertMaterial({ color:0xd81f1a }));
+  sack.scale.set(1, 1.18, 1); bag.add(sack);
+  var knot = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.7, 10),
+    new THREE.MeshLambertMaterial({ color:0x8f120e }));
+  knot.position.y = 1.15; bag.add(knot);
+  var band = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.09, 8, 24),
+    new THREE.MeshBasicMaterial({ color:0xffd23f }));
+  band.rotation.x = Math.PI/2; band.position.y = 0.15; bag.add(band);
+  bagGlow = new THREE.Mesh(new THREE.SphereGeometry(1.7, 14, 12),
+    new THREE.MeshBasicMaterial({ color:0xff4038, transparent:true, opacity:0.35 }));
+  bag.add(bagGlow);
+  bagLight = new THREE.PointLight(0xff4038, 2.2, 42); bag.add(bagLight);
+  for (var i=0;i<42;i++) ribbonPts.push(new THREE.Vector3(centerAt(-250), 112, -250));
+  var rg = new THREE.BufferGeometry().setFromPoints(ribbonPts);
+  ribbon = new THREE.Line(rg, new THREE.LineBasicMaterial({ color:0xff5048, transparent:true, opacity:0.95 }));
+  ribbon.frustumCulled = false; scene.add(ribbon);
+  scene.add(bag);
+})();
+
+/* ---------- État de partie ---------- */
+var game = null;
+function freshGame(){
+  return {
+    mode:'menu',                 // menu | fly | canopy | end
+    paused:false,
+    pos:new THREE.Vector3(centerAt(24), 128, 24),
+    speed:42, pitch:-0.10, bank:0, yaw:Math.atan2(centerAt(-140)-centerAt(24), 164),
+    vy:0, prox:0, bonus:0,
+    bagPos:new THREE.Vector3(centerAt(-250), 112, -250),
+    bagVel:new THREE.Vector3(0,-2.5,-19),
+    caught:false, catchSlowmo:0, openedAt:null, openScore:0,
+    canopyOpen:0, rollT:0, rollDir:1, reach:false,
+    time:0, failReason:'', landed:false, landingBonus:0
+  };
+}
+game = freshGame();
+
+var $ = function(id){ return document.getElementById(id); };
+var objectiveEl=$('objective'), bannerEl=$('banner');
+
+function setObjective(html){ objectiveEl.innerHTML = html; }
+var bannerTimer = 0;
+function showBanner(html, secs){
+  bannerEl.innerHTML = html; bannerEl.classList.add('show');
+  bannerTimer = secs || 1.6;
+}
+
+function resetRun(){
+  var keepMode = game.mode;
+  game = freshGame();
+  game.mode = 'fly';
+  canopy.visible = false; bag.visible = true; ribbon.visible = true;
+  ribbonPts.forEach(function(p){ p.copy(game.bagPos); });
+  pilot.visible = true; arm.visible = false;
+  $('scorePop').classList.remove('show');
+  $('tPara').disabled = true;
+  setObjective('Rattrape le <span class="red">sac rouge</span> — maintiens <b>B</b> / ATTEINDRE pour tendre le bras');
+  showBanner('DESCENTE !<small>Frôle les parois pour accélérer</small>', 1.4);
+  syncPilotMesh(0);
+}
+
+function startRun(){
+  initAudio();
+  if (audio.ctx && audio.ctx.state==='suspended') audio.ctx.resume();
+  $('startScreen').classList.add('hidden');
+  $('endScreen').classList.add('hidden');
+  $('pause').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  $('touchUI').classList.remove('hidden');
+  $('pauseBtn').classList.remove('hidden');
+  resetRun();
+}
+
+/* ---------- Entrées : clavier ---------- */
+var keys = {};
+window.addEventListener('keydown', function(ev){
+  var k = ev.key.toLowerCase();
+  if (['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0) ev.preventDefault();
+  if (ev.repeat) return;
+  keys[k] = true;
+  if (k===' ' ) triggerRoll();
+  if (k==='e') tryParachute();
+  if (k==='p' || k==='escape') togglePause();
+  if (k==='r' && (game.mode==='fly'||game.mode==='canopy'||game.mode==='end')) startRun();
+  if (k==='enter' && game.paused) togglePause(false);
+  else if (k==='enter' && game.mode==='end') startRun();
+  if (k==='enter' && game.mode==='menu') startRun();
+});
+window.addEventListener('keyup', function(ev){ keys[ev.key.toLowerCase()] = false; });
+
+function triggerRoll(){
+  if (game.mode!=='fly' || game.paused || game.rollT>0) return;
+  game.rollT = 0.72;
+  game.rollDir = (input.bank < -0.15) ? -1 : 1;
+  game.speed = Math.max(16, game.speed - 2.5);
+  beep(340, 0.18, 'triangle', 0.10);
+}
+function tryParachute(){
+  if (game.mode!=='fly' || game.paused) return;
+  if (!game.caught){
+    showBanner('Pas encore !<small>Attrape d\'abord le sac rouge, puis E pour le parachute</small>', 1.3);
+    beep(180, 0.16, 'square', 0.08);
+    return;
+  }
+  game.mode = 'canopy';
+  game.canopyOpen = 0;
+  game.openedAt = Math.max(0, game.pos.y);
+  game.openScore = Math.round(game.openedAt);
+  canopy.visible = true;
+  $('scorePopN').textContent = game.openScore;
+  $('scorePop').classList.add('show');
+  setTimeout(function(){ $('scorePop').classList.remove('show'); }, 2600);
+  setObjective('Parachute ouvert à <b>' + game.openScore + ' m</b> — vise la zone jaune, atterris en douceur');
+  beep(660, 0.22, 'sine', 0.16); setTimeout(function(){ beep(880,0.25,'sine',0.14); }, 130);
+  vibrate(60);
+}
+
+/* ---------- Entrées : tactile deux pouces ---------- */
+var touch = { bank:0, pitch:0, active:false, id:null, ox:0, oy:0 };
+var stickZone=$('stickZone'), stickBase=$('stickBase'), stickKnob=$('stickKnob');
+function stickCenter(){
+  var r = stickBase.getBoundingClientRect();
+  return { x:r.left+r.width/2, y:r.top+r.height/2 };
+}
+stickZone.addEventListener('pointerdown', function(ev){
+  touch.active=true; touch.id=ev.pointerId; touch.ox=ev.clientX; touch.oy=ev.clientY;
+  stickZone.setPointerCapture(ev.pointerId);
+});
+stickZone.addEventListener('pointermove', function(ev){
+  if (!touch.active || ev.pointerId!==touch.id) return;
+  var dx=(ev.clientX-touch.ox)/55, dy=(ev.clientY-touch.oy)/55;
+  touch.bank = clamp(dx,-1,1);
+  touch.pitch = clamp(-dy,-1,1);          // pouce vers le haut = ressource
+  stickKnob.style.transform = 'translate(calc(-50% + '+(touch.bank*34)+'px), calc(-50% + '+(-touch.pitch*34)+'px))';
+});
+function stickEnd(ev){
+  if (ev.pointerId!==touch.id) return;
+  touch.active=false; touch.bank=0; touch.pitch=0;
+  stickKnob.style.transform='translate(-50%,-50%)';
+}
+stickZone.addEventListener('pointerup', stickEnd);
+stickZone.addEventListener('pointercancel', stickEnd);
+var touchReach=false;
+function bindHold(el, down, up){
+  el.addEventListener('pointerdown', function(ev){ ev.preventDefault(); el.classList.add('on'); down(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(t){
+    el.addEventListener(t, function(){ el.classList.remove('on'); if(up) up(); });
+  });
+}
+bindHold($('tRoll'), triggerRoll);
+bindHold($('tReach'), function(){ touchReach=true; }, function(){ touchReach=false; });
+bindHold($('tPara'), tryParachute);
+
+/* ---------- Entrées : manette ----------
+   Interrogée à chaque image, y compris en pause et dans les menus :
+   Start met en pause ET reprend, LB/RB changent d'onglet en pause,
+   A valide (reprendre / lancer / réessayer), B reprend.            */
+var padPrev = [];
+var padState = { bank:0, pitch:0, reach:false };
+function pollGamepad(){
+  var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  var pad = null;
+  for (var i=0;i<pads.length;i++) if (pads[i] && pads[i].connected){ pad=pads[i]; break; }
+  if (!pad){ padState.bank=0; padState.pitch=0; padState.reach=false; return padState; }
+  function dz(v){ return Math.abs(v)<0.16 ? 0 : v; }
+  function pressed(idx){ return !!(pad.buttons[idx] && pad.buttons[idx].pressed); }
+  function edge(idx){ var p=pressed(idx), was=!!padPrev[idx]; padPrev[idx]=p; return p && !was; }
+  var eA=edge(0), eB=edge(1), eY=edge(3), eLB=edge(4), eRB=edge(5), eStart=edge(9);
+  padState.bank = dz(pad.axes[0]||0);
+  padState.pitch = -dz(pad.axes[1]||0);
+  padState.reach = pressed(2);                       // X maintenu : atteindre
+  if (eStart){
+    if (game.mode==='fly' || game.mode==='canopy') togglePause();   // pause <-> reprise
+    else startRun();                                                // menu / fin : lancer
+  } else if (game.paused){
+    if (eA || eB) togglePause(false);                               // valider = reprendre
+    if (eLB) cycleTab(-1);
+    if (eRB) cycleTab(1);
+  } else if (game.mode==='menu' || game.mode==='end'){
+    if (eA) startRun();
+  } else {
+    if (eA) triggerRoll();                                          // A : roll
+    if (eY) tryParachute();                                         // Y : parachute
+  }
+  return padState;
+}
+
+/* ---------- Entrée combinée ---------- */
+var input = { bank:0, pitch:0, reach:false };
+function readInput(){
+  var bank=0, pitch=0;
+  if (keys['arrowleft']||keys['a']||keys['q']) bank-=1;
+  if (keys['arrowright']||keys['d']) bank+=1;
+  if (keys['arrowup']||keys['w']||keys['z']) pitch+=1;
+  if (keys['arrowdown']||keys['s']) pitch-=1;
+  if (settings.invertY) pitch=-pitch;
+  var pad = padState;
+  bank += touch.bank + pad.bank;
+  pitch += (settings.invertY ? -touch.pitch : touch.pitch) + (settings.invertY ? -pad.pitch : pad.pitch);
+  input.bank = clamp(bank,-1,1);
+  input.pitch = clamp(pitch,-1,1);
+  input.reach = !!(keys['b'] || touchReach || pad.reach);
+  return input;
+}
+
+/* ---------- Pause : onglets Carte / Contrôles / Réglages / Sortie ---------- */
+function togglePause(force){
+  if (game.mode!=='fly' && game.mode!=='canopy') return;
+  game.paused = (typeof force==='boolean') ? force : !game.paused;
+  $('pause').classList.toggle('hidden', !game.paused);
+  if (game.paused) drawMap();
+}
+var TAB_NAMES = ['carte','controles','reglages','sortie'];
+function activateTab(name){
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.classList.toggle('active', t.dataset.tab===name);
+  });
+  TAB_NAMES.forEach(function(n){ $('tab-'+n).classList.toggle('hidden', n!==name); });
+  if (name==='carte') drawMap();
+}
+function cycleTab(dir){
+  var current = document.querySelector('.tab.active');
+  var idx = current ? TAB_NAMES.indexOf(current.dataset.tab) : 0;
+  activateTab(TAB_NAMES[(idx + dir + TAB_NAMES.length) % TAB_NAMES.length]);
+}
+document.querySelectorAll('.tab').forEach(function(tab){
+  tab.addEventListener('click', function(){ activateTab(tab.dataset.tab); });
+});
+$('pauseBtn').addEventListener('click', function(){ togglePause(); });
+$('resumeBtn').addEventListener('click', function(){ togglePause(false); });
+$('restartBtn').addEventListener('click', startRun);
+$('quitBtn').addEventListener('click', function(){
+  game = freshGame(); game.mode='menu';
+  $('pause').classList.add('hidden'); $('hud').classList.add('hidden');
+  $('touchUI').classList.add('hidden'); $('pauseBtn').classList.add('hidden');
+  $('startScreen').classList.remove('hidden');
+});
+$('launchBtn').addEventListener('click', startRun);
+$('retryBtn').addEventListener('click', startRun);
+
+function drawMap(){
+  var cv=$('mapCanvas'), ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  function mx(x){ return cv.width/2 + x*1.55; }
+  function mz(z){ return 14 + (-z)/CANYON_LENGTH*(cv.height-28); }
+  ctx.beginPath();
+  for (var z=0; z>=-CANYON_LENGTH; z-=25){
+    var x=mx(centerAt(z)-halfWidthAt(z)), y=mz(z);
+    if (z===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  for (var z2=-CANYON_LENGTH; z2<=0; z2+=25) ctx.lineTo(mx(centerAt(z2)+halfWidthAt(z2)), mz(z2));
+  ctx.closePath(); ctx.fillStyle='#274b66'; ctx.fill();
+  ctx.strokeStyle='#7fb2d9'; ctx.lineWidth=2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(mx(centerAt(LANDING_Z)), mz(LANDING_Z), 11, 0, Math.PI*2);
+  ctx.fillStyle='#ffd23f'; ctx.fill();
+  if (!game.caught){
+    ctx.beginPath(); ctx.arc(mx(game.bagPos.x), mz(game.bagPos.z), 7, 0, Math.PI*2);
+    ctx.fillStyle='#e5322d'; ctx.fill(); ctx.strokeStyle='#fff'; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(mx(game.pos.x), mz(game.pos.z), 6, 0, Math.PI*2);
+  ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#e5322d'; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.fillStyle='#cfe3f5'; ctx.font='700 13px system-ui';
+  ctx.fillText('Départ', mx(centerAt(0))+12, mz(0)+4);
+  ctx.fillText('Atterrissage', mx(centerAt(LANDING_Z))+16, mz(LANDING_Z)+4);
+}
+
+/* ---------- Réglages UI ---------- */
+function syncSettingsUI(){
+  $('sensRange').value = Math.round(settings.sens*100);
+  $('invertSwitch').classList.toggle('on', settings.invertY);
+  $('qualitySel').value = settings.quality;
+  $('soundSwitch').classList.toggle('on', settings.sound);
+  $('vibSwitch').classList.toggle('on', settings.vib);
+}
+$('sensRange').addEventListener('input', function(ev){ settings.sens=ev.target.value/100; saveSettings(); });
+$('invertSwitch').addEventListener('click', function(){ settings.invertY=!settings.invertY; syncSettingsUI(); saveSettings(); });
+$('qualitySel').addEventListener('change', function(ev){ settings.quality=ev.target.value; applyQuality(); saveSettings(); });
+$('soundSwitch').addEventListener('click', function(){ settings.sound=!settings.sound; syncSettingsUI(); saveSettings(); });
+$('vibSwitch').addEventListener('click', function(){ settings.vib=!settings.vib; syncSettingsUI(); saveSettings(); });
+syncSettingsUI();
+
+/* ---------- Fin de partie ---------- */
+function endRun(success, reason){
+  game.mode='end'; game.landed=success; game.failReason=reason||'';
+  $('touchUI').classList.add('hidden');
+  if (!success){
+    var flash=$('whiteFlash');
+    flash.style.transition='none'; flash.style.opacity='1';       // échec : blanc plein
+    requestAnimationFrame(function(){
+      flash.style.transition='opacity .45s'; flash.style.opacity='0';
+    });
+    beep(120, 0.4, 'sawtooth', 0.14); vibrate([70,40,90]);
+    $('endTitle').textContent='Échec';
+    $('endTitle').style.color='#ff5a52';
+    $('endScore').textContent = game.caught ? game.openScore : 0;
+    $('endDetail').textContent = reason + '\nRetry immédiat : bouton, touche R ou Entrée — moins d\'une seconde pour repartir.';
+  } else {
+    beep(784,0.25,'sine',0.16); setTimeout(function(){beep(1046,0.35,'sine',0.16);},160);
+    vibrate(50);
+    var total = game.openScore + Math.round(game.bonus) + game.landingBonus;
+    $('endTitle').textContent='Atterrissage réussi !';
+    $('endTitle').style.color='#7be495';
+    $('endScore').textContent = total;
+    $('endDetail').textContent =
+      'Hauteur d\'ouverture : ' + game.openScore + ' m\n' +
+      'Bonus proximité parois : ' + Math.round(game.bonus) + ' pts\n' +
+      'Bonus atterrissage : ' + game.landingBonus + ' pts\n' +
+      'Score total ci-dessus. Ouvre plus haut, frôle plus fort, vise le centre jaune.';
+  }
+  $('endScreen').classList.remove('hidden');
+  $('retryBtn').focus();
+}
+
+/* ---------- Mise à jour ---------- */
+function syncPilotMesh(dt){
+  pilot.position.copy(game.pos);
+  var rollAngle = 0;
+  if (game.rollT>0) rollAngle = (1 - game.rollT/0.72) * Math.PI*2 * game.rollDir;
+  pilot.rotation.set(0,0,0);
+  pilot.rotateY(-game.yaw);
+  pilot.rotateX(game.mode==='canopy' ? 0.85 : -game.pitch*0.9);
+  pilot.rotateZ(game.mode==='canopy' ? -game.bank*0.5 : -game.bank + rollAngle);
+  arm.visible = game.reach && game.mode==='fly';
+  canopy.position.set(game.pos.x, game.pos.y+4.8, game.pos.z);
+  canopy.rotation.set(0,-game.yaw,0);
+  canopy.rotateZ(-game.bank*0.45);
+  var cs = 0.25 + 0.75*game.canopyOpen;
+  canopy.scale.set(cs,cs,cs);
+}
+
+function update(dtReal){
+  if (bannerTimer>0){ bannerTimer-=dtReal; if (bannerTimer<=0) bannerEl.classList.remove('show'); }
+  if (game.paused || game.mode==='menu' || game.mode==='end') return;
+
+  /* Ralenti de prise : 0,5 s réelles à 22 % de vitesse */
+  var timeScale = 1;
+  if (game.catchSlowmo>0){ game.catchSlowmo-=dtReal; timeScale=0.22; }
+  var dt = Math.min(dtReal, 0.05) * timeScale;
+  game.time += dt;
+  readInput();
+  game.reach = input.reach;
+
+  var wallDist = wallDistanceAt(game.pos.x, game.pos.y, game.pos.z);
+
+  if (game.mode==='fly'){
+    var v = stepFlight(game, input.pitch, input.bank, wallDist, dt, settings.sens, game.reach);
+    game.vy = v.vy; game.prox = v.prox;
+    game.pos.x += v.vx*dt; game.pos.y += v.vy*dt; game.pos.z += v.vz*dt;
+    if (v.prox>0) game.bonus = Math.min(30, game.bonus + v.prox * dt * 10); // proximité plafonnée : la hauteur domine
+    if (game.rollT>0) game.rollT -= dt;
+    if (game.pos.y > 240) game.pos.y = 240;
+
+    /* Sac rouge : chute lente, dérive, ruban clignotant */
+    if (!game.caught){
+      game.bagVel.y = Math.max(-4.2, game.bagVel.y - dt*0.4);
+      game.bagPos.addScaledVector(game.bagVel, dt);
+      game.bagPos.x += Math.sin(game.time*1.7)*dt*2.2;
+      var bc = centerAt(game.bagPos.z), bhw = halfWidthAt(game.bagPos.z);
+      game.bagPos.x = clamp(game.bagPos.x, bc-bhw+5, bc+bhw-5);
+      if (game.bagPos.y < 4){ endRun(false,'Le sac rouge a touché le sol du canyon sans toi.'); return; }
+      var dist = game.pos.distanceTo(game.bagPos);
+      var catchRadius = game.reach ? 7.5 : 3.6;
+      if (dist < catchRadius){
+        game.caught = true;
+        game.catchSlowmo = 0.5;                                    // ralenti 0,5 s
+        bag.visible = false; ribbon.visible = false;
+        $('tPara').disabled = false;
+        showBanner('SAC RÉCUPÉRÉ !<small>Maintenant : E / PARA pour ouvrir le parachute le plus haut possible</small>', 2.2);
+        setObjective('Sac en main ! Ouvre le parachute (<b>E</b>) — chaque mètre de hauteur compte');
+        beep(880,0.2,'sine',0.18); setTimeout(function(){beep(1318,0.3,'sine',0.16);},110);
+        vibrate(80);
+      }
+    }
+  } else if (game.mode==='canopy'){
+    game.canopyOpen = clamp(game.canopyOpen + dt/1.15, 0, 1);
+    var targetBank = input.bank * 0.55;
+    game.bank = lerp(game.bank, targetBank, clamp(dt*3,0,1));
+    game.yaw += game.bank * dt * 0.85;
+    game.speed = lerp(game.speed, 12.5, clamp(dt*(0.7+game.canopyOpen),0,1));
+    var descent = lerp(16, 3.9, game.canopyOpen) + Math.max(0,-input.pitch)*2.2
+                  - Math.max(0,input.pitch)*1.1;                   // flare sous voile
+    game.vy = -Math.max(2.6, descent);
+    game.pos.x += Math.sin(game.yaw)*game.speed*dt;
+    game.pos.z += -Math.cos(game.yaw)*game.speed*dt;
+    game.pos.y += game.vy*dt;
+    game.prox = 0;
+  }
+
+  /* Collisions : surface réelle de paroi, rien hors canyon (au-dessus du rebord) */
+  wallDist = wallDistanceAt(game.pos.x, game.pos.y, game.pos.z);
+  if (wallDist < 1.0){
+    endRun(false, game.mode==='canopy' ? 'La voile a touché la paroi.' : 'Impact contre la paroi du canyon.');
+    return;
+  }
+  if (game.pos.z < -CANYON_LENGTH-40){ endRun(false,'Tu as dépassé la vallée sans te poser.'); return; }
+  if (game.pos.y <= 1.1){
+    game.pos.y = 1.1;
+    if (game.mode==='canopy' && game.canopyOpen>0.75 && game.vy > -7.5){
+      var dx = game.pos.x - centerAt(LANDING_Z), dz = game.pos.z - LANDING_Z;
+      var dTarget = Math.sqrt(dx*dx+dz*dz);
+      game.landingBonus = dTarget<13 ? 20 : dTarget<45 ? 12 : dTarget<110 ? 6 : 3;
+      endRun(true,'');
+    } else if (game.mode==='canopy'){
+      endRun(false,'Ouverture trop basse : la voile n\'a pas eu le temps de freiner.');
+    } else {
+      endRun(false, game.caught ? 'Impact au sol sans parachute. Ouvre plus tôt avec E.'
+                                 : 'Impact au sol du canyon.');
+    }
+    return;
+  }
+  syncPilotMesh(dt);
+}
+
+/* ---------- HUD + caméra ---------- */
+var camPos = new THREE.Vector3(0,170,60);
+function updateHudAndCamera(dtReal){
+  var speedKmh = Math.round(game.speed*3.6);
+  $('speedVal').textContent = speedKmh;
+  $('altVal').textContent = Math.max(0,Math.round(game.pos.y));
+  $('bonusVal').textContent = Math.round(game.bonus);
+  $('stateVal').textContent =
+    game.mode==='canopy' ? 'Sous voile' :
+    game.rollT>0 ? 'Roll !' :
+    game.speed<23 ? '⚠ Décrochage — pique !' :
+    game.reach ? 'Bras tendu (ça freine)' :
+    game.pitch>0.22 ? 'Ressource (flare)' :
+    game.pitch<-0.3 ? 'Piqué (dive)' : 'Vol';
+  var wallDist=wallDistanceAt(game.pos.x, game.pos.y, game.pos.z);
+  var proxEl=$('prox');
+  if (game.mode==='fly' && isFinite(wallDist) && wallDist<14){
+    $('proxVal').textContent = Math.max(0,wallDist).toFixed(1)+' m';
+    proxEl.classList.toggle('hot', wallDist<8);
+    $('proxLabel').textContent = wallDist<8 ? 'PROXIMITÉ : ÇA ACCÉLÈRE !' : 'PROXIMITÉ PAROI';
+  } else {
+    $('proxVal').textContent='—'; proxEl.classList.remove('hot');
+    $('proxLabel').textContent='PROXIMITÉ PAROI';
+  }
+  if (!game.caught && game.mode==='fly'){
+    var d = game.pos.distanceTo(game.bagPos);
+    $('bagDistTxt').textContent = 'Sac rouge : '+Math.round(d)+' m';
+    var toBag = Math.atan2(game.bagPos.x-game.pos.x, -(game.bagPos.z-game.pos.z));
+    var rel = toBag - game.yaw;
+    $('bagArrow').style.transform = 'rotate('+(-90+rel*180/Math.PI)+'deg)';
+    $('bagDist').style.display='block';
+  } else $('bagDist').style.display='none';
+
+  /* Sac + ruban clignotant */
+  if (!game.caught){
+    bag.position.copy(game.bagPos);
+    bag.rotation.y += dtReal*1.4;
+    var blink = (Math.sin(performance.now()*0.012)>0) ? 1 : 0.12;
+    bagGlow.material.opacity = 0.38*blink;
+    bagLight.intensity = 2.4*blink;
+    var posAttr = ribbon.geometry.attributes.position;
+    for (var i=ribbonPts.length-1;i>0;i--) ribbonPts[i].copy(ribbonPts[i-1]);
+    ribbonPts[0].copy(game.bagPos);
+    for (var j=0;j<ribbonPts.length;j++){
+      var sway = Math.sin(performance.now()*0.006 + j*0.55) * j*0.045;
+      posAttr.setXYZ(j, ribbonPts[j].x+sway, ribbonPts[j].y + j*0.16, ribbonPts[j].z + j*0.55);
+    }
+    posAttr.needsUpdate = true;
+    ribbon.material.opacity = 0.35 + 0.6*blink;
+  }
+
+  /* Caméra de poursuite */
+  var back = game.mode==='canopy' ? 17 : 13.5;
+  var desired = new THREE.Vector3(
+    game.pos.x - Math.sin(game.yaw)*back,
+    game.pos.y + (game.mode==='canopy'?5.5:4.2),
+    game.pos.z + Math.cos(game.yaw)*back);
+  if (game.mode==='menu'){
+    var t = performance.now()*0.00006;
+    desired.set(centerAt(-260)+Math.sin(t)*70, 185, -260+Math.cos(t)*70);
+    camPos.lerp(desired, clamp(dtReal*1.5,0,1));
+    camera.position.copy(camPos);
+    camera.lookAt(centerAt(-330), 70, -330);
+    pilot.position.set(centerAt(-40), 128, -16);
+    pilot.rotation.set(0,0,-0.35);
+    bag.position.copy(game.bagPos);
+  } else {
+    camPos.lerp(desired, clamp(dtReal*5.2,0,1));
+    camera.position.copy(camPos);
+    if (game.prox>0.45 && game.mode==='fly'){
+      camera.position.x += (Math.random()-0.5)*game.prox*0.35;
+      camera.position.y += (Math.random()-0.5)*game.prox*0.35;
+    }
+    var look = new THREE.Vector3(
+      game.pos.x + Math.sin(game.yaw)*26,
+      game.pos.y - 2.5 + game.pitch*10,
+      game.pos.z - Math.cos(game.yaw)*26);
+    camera.lookAt(look);
+    camera.rotateZ(-game.bank*0.28);
+  }
+  var targetFov = 66 + clamp((game.speed-40)*0.22,0,12) + game.prox*7;
+  if (Math.abs(camera.fov-targetFov)>0.1){ camera.fov=lerp(camera.fov,targetFov,clamp(dtReal*4,0,1)); camera.updateProjectionMatrix(); }
+
+  /* Vent */
+  if (audio.ctx && audio.windGain){
+    var target = (settings.sound && (game.mode==='fly'||game.mode==='canopy') && !game.paused)
+      ? clamp((game.speed-14)/70,0,1)*0.5 + game.prox*0.18 : 0;
+    audio.windGain.gain.setTargetAtTime(target, audio.ctx.currentTime, 0.12);
+    audio.windFilter.frequency.setTargetAtTime(380+game.speed*9, audio.ctx.currentTime, 0.12);
+  }
+}
+
+/* ---------- Boucle ---------- */
+applyQuality();
+syncPilotMesh(0);
+var lastT = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  var dtReal = Math.min(0.06, (now-lastT)/1000); lastT = now;
+  pollGamepad();
+  update(dtReal);
+  updateHudAndCamera(dtReal);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+} /* fin initGame */
+</script>
+<script>
+'use strict';
+(function boot(){
+  var CDNS = [
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+    'https://unpkg.com/three@0.160.0/build/three.min.js'
+  ];
+  var i = 0;
+  document.getElementById('cdnRetry').addEventListener('click', function(){ location.reload(); });
+  function fail(){
+    document.getElementById('cdnError').classList.remove('hidden');
+  }
+  function attempt(){
+    if (typeof THREE !== 'undefined'){ initGame(); return; }
+    if (i >= CDNS.length){ fail(); return; }
+    var src = CDNS[i++];
+    var script = document.createElement('script');
+    var done = false;
+    var timer = setTimeout(function(){ if (!done){ done = true; attempt(); } }, 8000);
+    script.onload = function(){
+      if (done) return; done = true; clearTimeout(timer);
+      if (typeof THREE !== 'undefined') initGame(); else attempt();
+    };
+    script.onerror = function(){
+      if (done) return; done = true; clearTimeout(timer); attempt();
+    };
+    script.src = src;
+    document.head.appendChild(script);
+  }
+  attempt();
+})();
+</script>
+</body>
+</html>
